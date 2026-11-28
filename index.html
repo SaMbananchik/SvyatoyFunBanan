@@ -11,6 +11,7 @@
       --accent: #d92638;
       --accent-hover: #f03246;
       --accent-soft: rgba(217, 38, 56, 0.12);
+      --gold: #f59e0b;
       --bg-app: #0d0f14;
       --bg-surface: #14171f;
       --bg-elevated: #1b202b;
@@ -64,17 +65,8 @@
       user-select: none;
     }
     .brand svg { width: 36px; height: 36px; flex-shrink: 0; }
-    .brand-name {
-      font-weight: 700;
-      font-size: 16px;
-      letter-spacing: 0.3px;
-      color: #fff;
-    }
-    .brand-sub {
-      font-size: 11px;
-      color: var(--text-dim);
-      font-family: var(--mono);
-    }
+    .brand-name { font-weight: 700; font-size: 16px; letter-spacing: 0.3px; color: #fff; }
+    .brand-sub { font-size: 11px; color: var(--text-dim); font-family: var(--mono); }
 
     .top-actions {
       display: flex;
@@ -122,17 +114,9 @@
       transition: all 0.15s ease;
     }
     .btn:hover { background: #252b3b; border-color: rgba(255,255,255,0.18); }
-    .btn-accent {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn-accent:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-    .btn-ghost {
-      background: transparent;
-      border-color: transparent;
-      color: var(--text-dim);
-    }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--text-dim); }
     .btn-ghost:hover { background: rgba(255,255,255,0.06); color: #fff; }
     .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
 
@@ -170,11 +154,7 @@
       color: var(--text-dim);
       margin: 0 0 8px 6px;
     }
-    .side-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
+    .side-nav { display: flex; flex-direction: column; gap: 3px; }
     .side-item {
       display: flex;
       align-items: center;
@@ -191,11 +171,7 @@
       text-overflow: ellipsis;
     }
     .side-item:hover { background: rgba(255,255,255,0.05); color: #fff; }
-    .side-item.active {
-      background: var(--accent-soft);
-      color: #ff6b7a;
-      font-weight: 600;
-    }
+    .side-item.active { background: var(--accent-soft); color: #ff6b7a; font-weight: 600; }
     .side-search {
       width: 100%;
       padding: 8px 12px;
@@ -217,9 +193,7 @@
     }
 
     /* ЛИСТ ДОКУМЕНТА */
-    .document-shell {
-      min-width: 0;
-    }
+    .document-shell { min-width: 0; }
     .paper {
       background: #14171f;
       color: #e6eaf2;
@@ -232,9 +206,53 @@
       position: relative;
     }
 
-    /* ГЛАВНАЯ СТРАНИЦА (ПРОСТО СПИСОК ССЫЛОК) */
+    /* КАСТОМНЫЙ ТЕГ АДМИНИСТРАТОРА */
+    .admin-tag-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--tag-c, #d92638);
+      background: color-mix(in srgb, var(--tag-c, #d92638) 16%, transparent);
+      color: #ffffff;
+      white-space: nowrap;
+      letter-spacing: 0.1px;
+    }
+    .admin-tag-badge.light-surface {
+      color: var(--tag-c, #990011);
+    }
+
+    /* ФИЛЬТР ТЕГОВ НА ГЛАВНОЙ */
+    .tag-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tag-filter-chip {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-dark);
+      background: rgba(255,255,255,0.03);
+      color: var(--text-dim);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+    .tag-filter-chip:hover { color: #fff; border-color: rgba(255,255,255,0.2); }
+    .tag-filter-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* ГЛАВНАЯ СТРАНИЦА (СПИСОК СТАТЕЙ + ПЛАШКА ТЕГА СПРАВА) */
     .home-header {
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       padding-bottom: 18px;
       border-bottom: 1px solid rgba(128,128,128,0.2);
       display: flex;
@@ -243,46 +261,137 @@
       flex-wrap: wrap;
       gap: 12px;
     }
-    .home-header h1 {
-      margin: 0;
-      font-size: 28px;
-      letter-spacing: -0.4px;
-    }
-    .home-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .home-header h1 { margin: 0; font-size: 28px; letter-spacing: -0.4px; }
+    .home-list { display: flex; flex-direction: column; gap: 8px; }
     .home-link-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 16px;
+      padding: 14px 18px;
       border-radius: 10px;
       background: rgba(255,255,255,0.025);
-      border: 1px solid rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.06);
       cursor: pointer;
       transition: 0.15s;
-      gap: 14px;
+      gap: 16px;
+      flex-wrap: wrap;
     }
     .home-link-row:hover {
       background: rgba(217, 38, 56, 0.08);
       border-color: rgba(217, 38, 56, 0.35);
       transform: translateX(3px);
     }
-    .home-link-title {
-      font-size: 16px;
-      font-weight: 600;
-      color: #f1f5f9;
+    .home-row-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
     }
-    .home-link-meta {
+    .home-link-title { font-size: 16px; font-weight: 600; color: #f1f5f9; }
+    .home-link-sub { font-family: var(--mono); font-size: 11px; color: var(--text-dim); }
+    .home-row-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .home-star-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       font-family: var(--mono);
       font-size: 12px;
-      color: var(--text-dim);
-      flex-shrink: 0;
+      font-weight: 600;
+      color: var(--gold);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      padding: 3px 9px;
+      border-radius: 999px;
     }
 
-    /* ПАНЕЛЬ ИНСТРУМЕНТОВ РЕДАКТОРА (СВЕРХУ ЛИСТА) */
+    /* БЫСТРАЯ ПАНЕЛЬ АДМИНА / РЕДАКТОРА НАД СТАТЬЕЙ */
+    .article-action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dark);
+      border-radius: 12px;
+    }
+    .admin-quick-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .compact-select {
+      background: var(--bg-app);
+      color: var(--text-light);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+    }
+    .compact-select:focus { border-color: var(--accent); }
+
+    /* БЛОК ЗВЁЗДОЧЕК (ОЦЕНКА СТАТЬИ) */
+    .rating-box {
+      margin-top: 34px;
+      padding: 20px 24px;
+      border-radius: 12px;
+      border: 1px solid rgba(128,128,128,0.25);
+      background: rgba(128,128,128,0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .rating-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .rating-title {
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .rating-stats {
+      font-family: var(--mono);
+      font-size: 12px;
+      opacity: 0.72;
+    }
+    .stars-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .star-btn {
+      background: transparent;
+      border: none;
+      padding: 2px;
+      font-size: 28px;
+      line-height: 1;
+      cursor: pointer;
+      color: rgba(148, 163, 184, 0.35);
+      transition: transform 0.12s ease, color 0.12s ease;
+    }
+    .star-btn.filled { color: var(--gold); text-shadow: 0 0 12px rgba(245, 158, 11, 0.35); }
+    .star-btn.interactive:hover { transform: scale(1.18); }
+    .rating-hint {
+      font-size: 12px;
+      opacity: 0.75;
+      margin-top: 4px;
+    }
+
+    /* ПАНЕЛЬ ИНСТРУМЕНТОВ РЕДАКТОРА */
     .editor-dock {
       position: sticky;
       top: 72px;
@@ -300,18 +409,8 @@
       gap: 10px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.4);
     }
-    .dock-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .dock-divider {
-      width: 1px;
-      height: 20px;
-      background: rgba(255,255,255,0.12);
-      margin: 0 4px;
-    }
+    .dock-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .dock-divider { width: 1px; height: 20px; background: rgba(255,255,255,0.12); margin: 0 4px; }
 
     /* ПОВЕРХНОСТЬ РЕДАКТИРОВАНИЯ НА САМОМ ЛИСТЕ */
     .doc-tag-input {
@@ -340,23 +439,24 @@
       margin-bottom: 24px;
       letter-spacing: -0.5px;
     }
-    .doc-title-input:focus {
-      border-bottom-color: var(--accent);
+    .doc-title-input:focus { border-bottom-color: var(--accent); }
+    .doc-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid rgba(128,128,128,0.22);
     }
     .doc-title-view {
       font-size: 34px;
       font-weight: 700;
-      margin: 0 0 24px 0;
-      padding-bottom: 14px;
-      border-bottom: 1px solid rgba(128,128,128,0.22);
+      margin: 0;
       letter-spacing: -0.5px;
     }
-    .doc-tag-view {
-      font-family: var(--mono);
-      font-size: 12px;
-      opacity: 0.65;
-      margin-bottom: 6px;
-    }
+    .doc-tag-view { font-family: var(--mono); font-size: 12px; opacity: 0.65; margin-bottom: 6px; }
 
     /* ОСНОВНОЙ ТЕКСТ (WYSIWYG) */
     .wysiwyg {
@@ -371,13 +471,8 @@
       pointer-events: none;
     }
     .wysiwyg p { margin: 0 0 12px 0; }
-    .wysiwyg hr {
-      border: none;
-      border-top: 1px solid rgba(128,128,128,0.3);
-      margin: 24px 0;
-    }
+    .wysiwyg hr { border: none; border-top: 1px solid rgba(128,128,128,0.3); margin: 24px 0; }
 
-    /* СТИЛИ ВНУТРИ ТЕКСТА (ВРЕЗКИ, СПОЙЛЕРЫ, КАРТИНКИ, ЦЕНЗУРА) */
     .scp-redacted {
       background: #000;
       color: #000;
@@ -386,9 +481,7 @@
       transition: color 0.2s;
       cursor: help;
     }
-    .scp-redacted:hover, .editing-mode .scp-redacted {
-      color: #ff6b7a;
-    }
+    .scp-redacted:hover, .editing-mode .scp-redacted { color: #ff6b7a; }
 
     .scp-callout {
       border-left: 4px solid var(--accent);
@@ -422,15 +515,9 @@
       display: none;
     }
     .scp-spoiler.open .scp-spoiler-body,
-    .editing-mode .scp-spoiler .scp-spoiler-body {
-      display: block;
-    }
+    .editing-mode .scp-spoiler .scp-spoiler-body { display: block; }
 
-    .scp-figure {
-      margin: 20px auto;
-      text-align: center;
-      max-width: 100%;
-    }
+    .scp-figure { margin: 20px auto; text-align: center; max-width: 100%; }
     .scp-figure img {
       max-width: 100%;
       max-height: 480px;
@@ -439,14 +526,9 @@
       display: block;
       margin: 0 auto;
     }
-    .scp-figure figcaption {
-      font-size: 12px;
-      opacity: 0.7;
-      margin-top: 8px;
-      font-family: var(--mono);
-    }
+    .scp-figure figcaption { font-size: 12px; opacity: 0.7; margin-top: 8px; font-family: var(--mono); }
 
-    /* КНОПКИ ПОДСТАТЕЙ (ДОСЬЕ / ВКЛАДКИ) */
+    /* КНОПКИ ПОДСТАТЕЙ */
     .subpages-section {
       margin-top: 34px;
       padding-top: 24px;
@@ -460,12 +542,7 @@
       opacity: 0.65;
       margin-bottom: 12px;
     }
-    .sub-buttons-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
+    .sub-buttons-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .sub-pill {
       padding: 10px 18px;
       border-radius: 10px;
@@ -492,12 +569,7 @@
       color: #fff;
       box-shadow: 0 6px 18px rgba(217, 38, 56, 0.32);
     }
-    .sub-pill-add {
-      border-style: dashed;
-      border-color: var(--accent);
-      color: var(--accent);
-      background: transparent;
-    }
+    .sub-pill-add { border-style: dashed; border-color: var(--accent); color: var(--accent); background: transparent; }
 
     .subpage-card {
       margin-top: 18px;
@@ -534,7 +606,7 @@
       min-width: 180px;
     }
 
-    /* ВСПЛЫВАЮЩАЯ ПАНЕЛЬ ПРИ ВЫДЕЛЕНИИ ТЕКСТА (BUBBLE TOOLBAR) */
+    /* ВСПЛЫВАЮЩАЯ ПАНЕЛЬ ПРИ ВЫДЕЛЕНИИ ТЕКСТА */
     .floating-toolbar {
       position: fixed;
       z-index: 9999;
@@ -580,12 +652,7 @@
       text-align: center;
       user-select: none;
     }
-    .ft-sep {
-      width: 1px;
-      height: 18px;
-      background: rgba(255,255,255,0.14);
-      margin: 0 3px;
-    }
+    .ft-sep { width: 1px; height: 18px; background: rgba(255,255,255,0.14); margin: 0 3px; }
     .ft-color-wrap {
       position: relative;
       width: 28px;
@@ -600,16 +667,9 @@
       font-weight: 700;
     }
     .ft-color-wrap:hover { background: rgba(255,255,255,0.12); }
-    .ft-color-wrap input[type="color"] {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      cursor: pointer;
-      width: 100%;
-      height: 100%;
-    }
+    .ft-color-wrap input[type="color"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
 
-    /* ПАНЕЛЬ НАСТРОЙКИ ФОНА / СТИЛЯ СТРАНИЦЫ (POPOVER) */
+    /* ПАНЕЛЬ НАСТРОЙКИ ФОНА / СТИЛЯ СТРАНИЦЫ */
     .style-popover {
       display: none;
       background: #171b24;
@@ -620,35 +680,38 @@
       color: #e6eaf2;
     }
     .style-popover.open { display: block; }
-    .style-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      align-items: center;
-    }
+    .style-grid { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
     .theme-dot {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
+      width: 28px; height: 28px; border-radius: 50%;
       border: 2px solid rgba(255,255,255,0.25);
-      cursor: pointer;
-      transition: transform 0.12s;
+      cursor: pointer; transition: transform 0.12s;
     }
     .theme-dot:hover { transform: scale(1.15); border-color: #fff; }
-    .style-field {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      color: #b8c1d1;
-    }
+    .style-field { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #b8c1d1; }
     .style-field select {
-      background: #0d0f14;
-      color: #fff;
+      background: #0d0f14; color: #fff;
       border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 6px;
-      padding: 5px 8px;
-      font-size: 12px;
+      border-radius: 6px; padding: 5px 8px; font-size: 12px;
+    }
+
+    /* АДМИН-ВКЛАДКИ */
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding-bottom: 12px;
+    }
+    .tag-create-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding: 16px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 20px;
     }
 
     /* МОДАЛКИ */
@@ -669,7 +732,7 @@
       border-radius: 14px;
       padding: 26px;
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
       color: var(--text-light);
       box-shadow: 0 24px 60px rgba(0,0,0,0.5);
     }
@@ -724,7 +787,7 @@
         <div class="side-nav">
           <div class="side-item" id="navHome" onclick="renderHome()">🏠 Главная страница</div>
           <div class="side-item" id="navCreate" style="display:none; color:#ff6b7a; font-weight:600;" onclick="openEditor()">➕ Новая статья</div>
-          <div class="side-item" id="navAdmin" style="display:none;" onclick="renderAdminPanel()">👑 Управление редакторами</div>
+          <div class="side-item" id="navAdmin" style="display:none;" onclick="renderAdminPanel('users')">👑 Админ-панель и теги</div>
         </div>
       </div>
 
@@ -738,7 +801,7 @@
     <main class="document-shell" id="mainContainer"></main>
   </div>
 
-  <!-- ВСПЛЫВАЮЩАЯ ПАНЕЛЬ ФОРМАТИРОВАНИЯ ПРИ ВЫДЕЛЕНИИ ТЕКСТА -->
+  <!-- ВСПЛЫВАЮЩАЯ ПАНЕЛЬ ПРИ ВЫДЕЛЕНИИ ТЕКСТА -->
   <div class="floating-toolbar" id="floatingToolbar" onmousedown="if(event.target.tagName!=='INPUT') event.preventDefault()">
     <button class="ft-btn" title="Уменьшить шрифт" onclick="changeSelectionSize(-2)">A−</button>
     <span class="ft-size-readout" id="ftSizeLabel">16px</span>
@@ -802,27 +865,49 @@
     </div>
   </div>
 
+  <!-- МОДАЛКА БЫСТРОГО СОЗДАНИЯ ТЕГА (ДЛЯ АДМИНА) -->
+  <div class="modal-bg" id="tagModal">
+    <div class="modal-card">
+      <h3>Создать новый тег</h3>
+      <div class="field-label">Текст тега (можно с эмодзи, например: 🔍 Канон Вселенной Бинэна)</div>
+      <input type="text" class="input-field" id="quickTagLabel" placeholder="🔍 Канон Вселенной Бинэна" oninput="updateQuickTagPreview()">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-dim);">
+          Цвет рамки:
+          <input type="color" id="quickTagColor" value="#3b82f6" oninput="updateQuickTagPreview()" style="cursor:pointer;">
+        </label>
+        <span id="quickTagPreview" class="admin-tag-badge" style="--tag-c:#3b82f6;">🔍 Предпросмотр</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-accent" style="flex:1;" onclick="confirmQuickCreateTag()">Создать тег</button>
+        <button class="btn" onclick="closeModal('tagModal')">Отмена</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    // ПОДКЛЮЧЕНИЕ К ТВОЕЙ БАЗЕ SUPABASE
     const SUPABASE_URL = "https://iaovaboelpkqeovgwtga.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_yyMYAhXZEGMkLLmiCdMviA__OT2Arr3";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let articles = [];
+    let customTags = [];
+    let allRatings = [];
+    let homeTagFilter = "all";
+
     let currentUser = null;
     let currentProfile = null;
     let activeArticleId = null;
-    let activeSubIndex = -1; // -1 = все подстатьи свернуты в режиме чтения
+    let activeSubIndex = -1;
     let isSignUp = false;
 
-    // Состояние редактора
     let editDraft = null;
-    let editActiveSub = -1; // -1 = не выбрана, >=0 = редактируется подстатья
+    let editActiveSub = -1;
     let lastFocusedEditor = null;
     let savedRange = null;
 
     // =========================================================================
-    // ИНИЦИАЛИЗАЦИЯ И АВТОРИЗАЦИЯ
+    // ИНИЦИАЛИЗАЦИЯ И ЗАГРУЗКА ДАННЫХ
     // =========================================================================
     async function init() {
       const { data: { session } } = await sb.auth.getSession();
@@ -836,18 +921,17 @@
           currentProfile = null;
           renderAuthUI();
         }
+        if (activeArticleId) viewArticle(activeArticleId, activeSubIndex);
       });
 
       renderAuthUI();
-      await loadArticles();
+      await loadAllData();
     }
 
     async function loadProfile(user) {
       currentUser = user;
       const { data, error } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
-      if (error) {
-        console.error("Ошибка чтения profiles:", error);
-      }
+      if (error) console.error("Ошибка profiles:", error);
       if (data) {
         currentProfile = data;
       } else {
@@ -863,10 +947,20 @@
       renderAuthUI();
     }
 
-    async function loadArticles() {
-      const { data, error } = await sb.from("articles").select("*").order("created_at", { ascending: false });
-      if (error) console.error("Ошибка загрузки articles:", error);
-      articles = data || [];
+    async function loadAllData() {
+      const [artRes, tagRes, rateRes] = await Promise.all([
+        sb.from("articles").select("*").order("created_at", { ascending: false }),
+        sb.from("custom_tags").select("*").order("created_at", { ascending: true }),
+        sb.from("article_ratings").select("*")
+      ]);
+      if (artRes.error) console.error("Ошибка articles:", artRes.error);
+      if (tagRes.error) console.warn("Таблица custom_tags еще не создана:", tagRes.error.message);
+      if (rateRes.error) console.warn("Таблица article_ratings еще не создана:", rateRes.error.message);
+
+      articles = artRes.data || [];
+      customTags = tagRes.data || [];
+      allRatings = rateRes.data || [];
+
       renderSidebar();
       if (!activeArticleId && !editDraft) renderHome();
     }
@@ -876,6 +970,27 @@
     }
     function isAdmin() {
       return currentProfile && currentProfile.role === "admin";
+    }
+
+    function getTagById(tagId) {
+      if (!tagId) return null;
+      return customTags.find(t => t.id === tagId) || null;
+    }
+
+    function getArticleRatingStats(artId) {
+      const list = allRatings.filter(r => r.article_id === artId);
+      const count = list.length;
+      const avg = count ? (list.reduce((s, r) => s + Number(r.rating), 0) / count) : 0;
+      const mine = currentUser ? (list.find(r => r.user_id === currentUser.id)?.rating || 0) : 0;
+      return { count, avg, mine };
+    }
+
+    function isLightBg(hex) {
+      if (!hex || !hex.startsWith("#") || hex.length < 7) return false;
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      return (r * 299 + g * 587 + b * 114) / 1000 > 150;
     }
 
     function renderAuthUI() {
@@ -906,7 +1021,11 @@
       const box = document.getElementById("sidebarArticles");
       box.innerHTML = "";
 
-      const filtered = articles.filter(a => `${a.title} ${a.map_name || ""}`.toLowerCase().includes(q));
+      const filtered = articles.filter(a => {
+        const tag = getTagById(a.admin_tag_id);
+        return `${a.title} ${a.map_name || ""} ${tag?.label || ""}`.toLowerCase().includes(q);
+      });
+
       if (!filtered.length) {
         box.innerHTML = `<div style="font-size:12px; color:var(--text-dim); padding:8px;">Ничего не найдено</div>`;
         return;
@@ -922,7 +1041,7 @@
     };
 
     // =========================================================================
-    // АДАПТЕР ФОРМАТА СТАТЬИ (ПОДДЕРЖКА СТАРЫХ И НОВЫХ ДАННЫХ)
+    // РАСПАКОВКА КОНТЕНТА (ПОЛНАЯ СОВМЕСТИМОСТЬ С УЖЕ НАПИСАННЫМИ СТАТЬЯМИ)
     // =========================================================================
     function unpackArticleContent(art) {
       const b = art.blocks;
@@ -932,7 +1051,6 @@
           subpages: Array.isArray(b.subpages) ? b.subpages : []
         };
       }
-      // Конвертация старых статей, если они уже сохранены в базе
       let htmlParts = [];
       let subs = [];
       if (Array.isArray(b)) {
@@ -957,47 +1075,89 @@
     }
 
     // =========================================================================
-    // ГЛАВНАЯ СТРАНИЦА (ПРОСТО ССЫЛКИ НА СТАТЬИ)
+    // ГЛАВНАЯ СТРАНИЦА (С ТЕГОМ АДМИНА СПРАВА И ЗВЁЗДОЧКАМИ)
     // =========================================================================
-    window.renderHome = function() {
+    window.renderHome = function(filterTag = homeTagFilter) {
       hideFloatingToolbar();
+      homeTagFilter = filterTag;
       activeArticleId = null;
       editDraft = null;
       renderSidebar();
       document.getElementById("navHome").classList.add("active");
 
-      const main = document.getElementById("mainContainer");
-      const listHtml = articles.length
+      const visibleArticles = homeTagFilter === "all"
+        ? articles
+        : articles.filter(a => a.admin_tag_id === homeTagFilter);
+
+      let filterBarHtml = "";
+      if (customTags.length > 0) {
+        filterBarHtml = `
+          <div class="tag-filter-bar">
+            <button class="tag-filter-chip ${homeTagFilter === "all" ? "active" : ""}" onclick="renderHome('all')">Все статьи</button>
+            ${customTags.map(t => `
+              <button class="tag-filter-chip ${homeTagFilter === t.id ? "active" : ""}" onclick="renderHome('${t.id}')">
+                ${esc(t.label)}
+              </button>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      const listHtml = visibleArticles.length
         ? `<div class="home-list">
-            ${articles.map(art => {
+            ${visibleArticles.map(art => {
               const { subpages } = unpackArticleContent(art);
-              const subBadge = subpages.length ? ` • Подстатей: ${subpages.length}` : "";
+              const tag = getTagById(art.admin_tag_id);
+              const stats = getArticleRatingStats(art.id);
+
+              const subParts = [];
+              if (art.map_name) subParts.push(art.map_name);
+              if (subpages.length) subParts.push(`подстатей: ${subpages.length}`);
+
+              const starHtml = (!art.ratings_disabled && stats.count > 0)
+                ? `<span class="home-star-pill" title="Средняя оценка (${stats.count})">★ ${stats.avg.toFixed(1)}</span>`
+                : "";
+
+              const tagHtml = tag
+                ? `<span class="admin-tag-badge" style="--tag-c:${escAttr(tag.color)};">${esc(tag.label)}</span>`
+                : "";
+
               return `
                 <div class="home-link-row" onclick="viewArticle('${art.id}')">
-                  <span class="home-link-title">${esc(art.title)}</span>
-                  <span class="home-link-meta">${esc(art.map_name || "")}${subBadge}</span>
+                  <div class="home-row-left">
+                    <span class="home-link-title">${esc(art.title)}</span>
+                    ${subParts.length ? `<span class="home-link-sub">${esc(subParts.join(" • "))}</span>` : ""}
+                  </div>
+                  <div class="home-row-right">
+                    ${starHtml}
+                    ${tagHtml}
+                  </div>
                 </div>
               `;
             }).join("")}
           </div>`
-        : `<p style="color:var(--text-dim); margin-top:20px;">Пока нет ни одной статьи.${canEdit() ? " Нажми «+ Новая статья», чтобы создать первую." : ""}</p>`;
+        : `<p style="color:var(--text-dim); margin-top:20px;">Статей пока нет.</p>`;
 
-      main.innerHTML = `
+      document.getElementById("mainContainer").innerHTML = `
         <div class="paper">
           <div class="home-header">
             <div>
               <h1>База данных</h1>
               <div style="color:var(--text-dim); font-size:14px; margin-top:6px;">Выберите статью или документ из списка</div>
             </div>
-            ${canEdit() ? `<button class="btn btn-accent" onclick="openEditor()">+ Новая статья</button>` : ""}
+            <div style="display:flex; gap:8px;">
+              ${isAdmin() ? `<button class="btn btn-sm" onclick="renderAdminPanel('tags')">🏷 Мои теги</button>` : ""}
+              ${canEdit() ? `<button class="btn btn-accent btn-sm" onclick="openEditor()">+ Новая статья</button>` : ""}
+            </div>
           </div>
+          ${filterBarHtml}
           ${listHtml}
         </div>
       `;
     };
 
     // =========================================================================
-    // ПРОСМОТР СТАТЬИ И ОТКРЫТИЕ ПОДСТАТЕЙ ПО КНОПКАМ
+    // ПРОСМОТР СТАТЬИ + ОЦЕНКИ ЗВЁЗДОЧКАМИ + БЫСТРАЯ ПАНЕЛЬ АДМИНА
     // =========================================================================
     window.viewArticle = function(id, subIdx = -1) {
       hideFloatingToolbar();
@@ -1015,16 +1175,39 @@
       const fg = st.textColor || "#e6eaf2";
       const font = st.fontFamily || "'Inter', sans-serif";
       const baseSize = st.fontSize || 16;
+      const lightPaper = isLightBg(bg);
 
       const { mainHtml, subpages } = unpackArticleContent(art);
+      const tag = getTagById(art.admin_tag_id);
 
-      const editBar = canEdit() ? `
-        <div style="display:flex; justify-content:flex-end; gap:8px; margin-bottom:14px;">
-          <button class="btn btn-accent btn-sm" onclick="openEditor('${art.id}')">✏️ Редактировать</button>
-          <button class="btn btn-sm" onclick="deleteArticle('${art.id}')">🗑 Удалить</button>
-        </div>
-      ` : "";
+      // Панель управления сверху (для админа: быстрый тег + вкл/выкл звёзд; для редактора: правка/удаление)
+      let actionBarHtml = "";
+      if (canEdit()) {
+        const adminControls = isAdmin() ? `
+          <div class="admin-quick-controls">
+            <select class="compact-select" title="Надпись / тег рядом с названием" onchange="adminSetArticleTag('${art.id}', this.value)">
+              <option value="">🏷 Без тега</option>
+              ${customTags.map(t => `<option value="${t.id}" ${art.admin_tag_id === t.id ? "selected" : ""}>${esc(t.label)}</option>`).join("")}
+            </select>
+            <button class="btn btn-sm" title="Создать новый тег" onclick="openQuickTagModal('${art.id}')">+ Тег</button>
+            <button class="btn btn-sm" style="${art.ratings_disabled ? "border-color:#ff6b7a; color:#ff6b7a;" : "border-color:rgba(245,158,11,0.45); color:#fbbf24;"}" onclick="adminToggleRatings('${art.id}', ${!art.ratings_disabled})">
+              ${art.ratings_disabled ? "🚫 Звёздочки отключены" : "⭐ Звёздочки включены"}
+            </button>
+          </div>
+        ` : `<div></div>`;
 
+        actionBarHtml = `
+          <div class="article-action-bar">
+            ${adminControls}
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-accent btn-sm" onclick="openEditor('${art.id}')">✏️ Редактировать</button>
+              <button class="btn btn-sm" onclick="deleteArticle('${art.id}')">🗑 Удалить</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // Вложенные подстатьи
       let subSectionHtml = "";
       if (subpages.length > 0) {
         const btns = subpages.map((sp, i) => `
@@ -1057,19 +1240,22 @@
       }
 
       document.getElementById("mainContainer").innerHTML = `
-        ${editBar}
+        ${actionBarHtml}
         <article class="paper" id="viewPaper" style="background:${escAttr(bg)}; color:${escAttr(fg)}; font-family:${escAttr(font)}; font-size:${baseSize}px;">
           ${art.map_name ? `<div class="doc-tag-view">${esc(art.map_name)}</div>` : ""}
-          <h1 class="doc-title-view">${esc(art.title)}</h1>
+          <div class="doc-head-row">
+            <h1 class="doc-title-view">${esc(art.title)}</h1>
+            ${tag ? `<span class="admin-tag-badge ${lightPaper ? "light-surface" : ""}" style="--tag-c:${escAttr(tag.color)};">${esc(tag.label)}</span>` : ""}
+          </div>
           <div class="wysiwyg">${sanitizeHtml(mainHtml)}</div>
           ${subSectionHtml}
-          <div style="margin-top:42px; padding-top:12px; border-top:1px solid rgba(128,128,128,0.2); font-size:12px; opacity:0.55; font-family:var(--mono);">
+          <div id="ratingWidgetSlot">${buildRatingWidgetHtml(art)}</div>
+          <div style="margin-top:30px; padding-top:12px; border-top:1px solid rgba(128,128,128,0.2); font-size:12px; opacity:0.55; font-family:var(--mono);">
             Автор: ${esc(art.author_name || "Неизвестен")}
           </div>
         </article>
       `;
 
-      // Делегирование кликов по спойлерам
       const vp = document.getElementById("viewPaper");
       vp.addEventListener("click", (e) => {
         const head = e.target.closest(".scp-spoiler-head");
@@ -1082,13 +1268,163 @@
       });
     };
 
+    function buildRatingWidgetHtml(art) {
+      if (art.ratings_disabled) {
+        return isAdmin()
+          ? `<div style="margin-top:26px; font-size:12px; opacity:0.55; font-family:var(--mono);">🚫 Оценки звёздочками отключены администратором для этой статьи.</div>`
+          : "";
+      }
+
+      const stats = getArticleRatingStats(art.id);
+      const displayVal = stats.mine || Math.round(stats.avg);
+      const canRate = Boolean(currentUser);
+
+      let starsHtml = "";
+      for (let i = 1; i <= 5; i++) {
+        const filled = i <= displayVal ? "filled" : "";
+        if (canRate) {
+          starsHtml += `
+            <button class="star-btn interactive ${filled}" data-star="${i}"
+              onmouseenter="hoverStars(${i})"
+              onmouseleave="hoverStars(${displayVal})"
+              onclick="submitStarRating('${art.id}', ${i})"
+              title="Поставить ${i} из 5">★</button>
+          `;
+        } else {
+          starsHtml += `<button class="star-btn ${filled}" onclick="openModal('authModal')" title="Войдите, чтобы оценить">★</button>`;
+        }
+      }
+
+      const statsText = stats.count > 0
+        ? `Средняя оценка: ${stats.avg.toFixed(1)} / 5 • Голосов: ${stats.count}`
+        : `Пока нет оценок — будьте первым`;
+
+      const rightNote = canRate
+        ? (stats.mine
+            ? `<div class="rating-hint">Ваша оценка: <b>${stats.mine} ★</b> · <a href="#" style="color:inherit; opacity:0.75;" onclick="removeMyRating(event, '${art.id}')">Убрать</a></div>`
+            : `<div class="rating-hint">Нажмите на звезду, чтобы оценить статью</div>`)
+        : `<div class="rating-hint"><a href="#" style="color:var(--accent);" onclick="event.preventDefault(); openModal('authModal')">Войдите в аккаунт</a>, чтобы поставить оценку</div>`;
+
+      return `
+        <div class="rating-box">
+          <div class="rating-left">
+            <div class="rating-title">Оценка статьи</div>
+            <div class="rating-stats">${statsText}</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="stars-wrap" id="starsRow">${starsHtml}</div>
+            ${rightNote}
+          </div>
+        </div>
+      `;
+    }
+
+    window.hoverStars = function(num) {
+      document.querySelectorAll("#starsRow .star-btn").forEach(btn => {
+        const v = Number(btn.dataset.star);
+        btn.classList.toggle("filled", v <= num);
+      });
+    };
+
+    window.submitStarRating = async function(artId, stars) {
+      if (!currentUser) return openModal("authModal");
+      const art = articles.find(a => a.id === artId);
+      if (!art || art.ratings_disabled) return;
+
+      const { error } = await sb.from("article_ratings").upsert({
+        article_id: artId,
+        user_id: currentUser.id,
+        rating: stars
+      }, { onConflict: "article_id,user_id" });
+
+      if (error) {
+        alert("Не удалось сохранить оценку: " + error.message);
+        return;
+      }
+
+      const idx = allRatings.findIndex(r => r.article_id === artId && r.user_id === currentUser.id);
+      if (idx >= 0) allRatings[idx].rating = stars;
+      else allRatings.push({ article_id: artId, user_id: currentUser.id, rating: stars });
+
+      const slot = document.getElementById("ratingWidgetSlot");
+      if (slot) slot.innerHTML = buildRatingWidgetHtml(art);
+    };
+
+    window.removeMyRating = async function(e, artId) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const { error } = await sb.from("article_ratings").delete().eq("article_id", artId).eq("user_id", currentUser.id);
+      if (error) return alert("Ошибка: " + error.message);
+      allRatings = allRatings.filter(r => !(r.article_id === artId && r.user_id === currentUser.id));
+      const art = articles.find(a => a.id === artId);
+      const slot = document.getElementById("ratingWidgetSlot");
+      if (slot && art) slot.innerHTML = buildRatingWidgetHtml(art);
+    };
+
+    // БЫСТРЫЕ ДЕЙСТВИЯ АДМИНА НАД СТАТЬЕЙ (ТЕГ И ВКЛ/ВЫКЛ ЗВЁЗД)
+    window.adminSetArticleTag = async function(artId, tagId) {
+      if (!isAdmin()) return;
+      const val = tagId || null;
+      const { error } = await sb.from("articles").update({ admin_tag_id: val }).eq("id", artId);
+      if (error) return alert("Ошибка: " + error.message);
+      const art = articles.find(a => a.id === artId);
+      if (art) art.admin_tag_id = val;
+      viewArticle(artId, activeSubIndex);
+    };
+
+    window.adminToggleRatings = async function(artId, disableFlag) {
+      if (!isAdmin()) return;
+      const { error } = await sb.from("articles").update({ ratings_disabled: disableFlag }).eq("id", artId);
+      if (error) return alert("Ошибка: " + error.message);
+      const art = articles.find(a => a.id === artId);
+      if (art) art.ratings_disabled = disableFlag;
+      viewArticle(artId, activeSubIndex);
+    };
+
     window.toggleReadSubpage = function(artId, idx) {
-      const nextIdx = (idx === activeSubIndex) ? -1 : idx;
-      viewArticle(artId, nextIdx);
+      viewArticle(artId, idx === activeSubIndex ? -1 : idx);
+    };
+
+    // БЫСТРОЕ СОЗДАНИЕ ТЕГА ИЗ МОДАЛКИ
+    let quickTagTargetArticleId = null;
+    window.openQuickTagModal = function(targetArtId = null) {
+      quickTagTargetArticleId = targetArtId;
+      document.getElementById("quickTagLabel").value = "";
+      document.getElementById("quickTagColor").value = "#3b82f6";
+      updateQuickTagPreview();
+      openModal("tagModal");
+    };
+
+    window.updateQuickTagPreview = function() {
+      const label = document.getElementById("quickTagLabel").value.trim() || "🔍 Предпросмотр";
+      const color = document.getElementById("quickTagColor").value;
+      const prev = document.getElementById("quickTagPreview");
+      prev.textContent = label;
+      prev.style.setProperty("--tag-c", color);
+    };
+
+    window.confirmQuickCreateTag = async function() {
+      if (!isAdmin()) return;
+      const label = document.getElementById("quickTagLabel").value.trim();
+      const color = document.getElementById("quickTagColor").value;
+      if (!label) return alert("Введите название тега.");
+
+      const { data, error } = await sb.from("custom_tags").insert({ label, color }).select().single();
+      if (error) return alert("Ошибка создания тега: " + error.message);
+      customTags.push(data);
+      closeModal("tagModal");
+
+      if (quickTagTargetArticleId) {
+        await adminSetArticleTag(quickTagTargetArticleId, data.id);
+      } else if (editDraft) {
+        syncDraftFromDOM();
+        editDraft.admin_tag_id = data.id;
+        renderEditor();
+      }
     };
 
     // =========================================================================
-    // ВИЗУАЛЬНЫЙ РЕДАКТОР (КАК В NOTION + ПОДСТАТЬИ)
+    // ВИЗУАЛЬНЫЙ РЕДАКТОР (WYSIWYG + ВСПЛЫВАЮЩАЯ ПАНЕЛЬ + ПОДСТАТЬИ)
     // =========================================================================
     window.openEditor = function(editId = null) {
       if (!canEdit()) return alert("Нет прав редактора.");
@@ -1104,6 +1440,8 @@
           id: existing.id,
           title: existing.title || "",
           map_name: existing.map_name || "",
+          admin_tag_id: existing.admin_tag_id || null,
+          ratings_disabled: Boolean(existing.ratings_disabled),
           page_style: {
             bgColor: existing.page_style?.bgColor || "#14171f",
             textColor: existing.page_style?.textColor || "#e6eaf2",
@@ -1118,6 +1456,8 @@
           id: null,
           title: "",
           map_name: "",
+          admin_tag_id: null,
+          ratings_disabled: false,
           page_style: {
             bgColor: "#14171f",
             textColor: "#e6eaf2",
@@ -1177,8 +1517,26 @@
         `;
       }
 
+      const adminOptionsBar = isAdmin() ? `
+        <div class="style-popover open" style="padding:12px 16px; margin-bottom:16px;">
+          <div class="style-grid" style="justify-content:space-between;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span style="font-size:12px; color:var(--text-dim);">Надпись на главной:</span>
+              <select class="compact-select" onchange="editDraft.admin_tag_id = this.value || null">
+                <option value="">Без тега</option>
+                ${customTags.map(t => `<option value="${t.id}" ${editDraft.admin_tag_id === t.id ? "selected" : ""}>${esc(t.label)}</option>`).join("")}
+              </select>
+              <button class="btn btn-sm" onclick="openQuickTagModal(null)">+ Создать тег</button>
+            </div>
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; user-select:none;">
+              <input type="checkbox" ${editDraft.ratings_disabled ? "checked" : ""} onchange="editDraft.ratings_disabled = this.checked" style="width:16px; height:16px; accent-color:var(--accent);">
+              <span>Запретить ставить звёздочки этой статье</span>
+            </label>
+          </div>
+        </div>
+      ` : "";
+
       main.innerHTML = `
-        <!-- КОМПАКТНАЯ ВЕРХНЯЯ ПАНЕЛЬ РЕДАКТОРА -->
         <div class="editor-dock">
           <div class="dock-group">
             <button class="btn btn-sm" onclick="toggleStylePopover()">🎨 Фон и шрифт</button>
@@ -1194,7 +1552,6 @@
           </div>
         </div>
 
-        <!-- НАСТРОЙКА ФОНА И ШРИФТА СТРАНИЦЫ -->
         <div class="style-popover" id="stylePopover">
           <div class="style-grid">
             <div class="style-field">
@@ -1224,14 +1581,14 @@
           </div>
         </div>
 
-        <!-- САМ ЛИСТ ДОКУМЕНТА -->
+        ${adminOptionsBar}
+
         <div class="paper editing-mode" id="editPaper" style="background:${escAttr(st.bgColor)}; color:${escAttr(st.textColor)}; font-family:${escAttr(st.fontFamily)}; font-size:${st.fontSize}px;">
-          <input type="text" id="edTag" class="doc-tag-input" value="${escAttr(editDraft.map_name)}" placeholder="Карта / Категория (необязательно)...">
-          <input type="text" id="edTitle" class="doc-title-input" value="${escAttr(editDraft.title)}" placeholder="Название статьи (например: Лор Подлодки №78)">
+          <input type="text" id="edTag" class="doc-tag-input" value="${escAttr(editDraft.map_name)}" placeholder="Карта / подпись сверху (необязательно)...">
+          <input type="text" id="edTitle" class="doc-title-input" value="${escAttr(editDraft.title)}" placeholder="Название статьи (например: Подлодка Владимир)">
 
           <div id="mainWysiwyg" class="wysiwyg" contenteditable="true" data-placeholder="Начните писать статью здесь... Выделите любой текст мышкой, чтобы увеличить его, сделать жирным, курсивом или поменять цвет.">${editDraft.mainHtml || ""}</div>
 
-          <!-- СЕКЦИЯ ПОДСТАТЕЙ -->
           <div class="subpages-section">
             <div class="subpages-label">Кнопки подстатей внутри этой страницы</div>
             <div class="sub-buttons-bar" id="editSubBar">
@@ -1243,7 +1600,6 @@
         </div>
       `;
 
-      // Отслеживаем последний активный редактор (основной или подстатья)
       const mainEd = document.getElementById("mainWysiwyg");
       const subEd = document.getElementById("subWysiwyg");
       lastFocusedEditor = mainEd;
@@ -1256,9 +1612,7 @@
       });
     }
 
-    // =========================================================================
-    // УПРАВЛЕНИЕ ПОДСТАТЬЯМИ В РЕДАКТОРЕ
-    // =========================================================================
+    // УПРАВЛЕНИЕ ПОДСТАТЬЯМИ
     window.addSubpage = function() {
       syncDraftFromDOM();
       const defaultNames = ["Оборудование", "Персонал", "Протокол", "Приложение"];
@@ -1299,9 +1653,7 @@
       renderEditor();
     };
 
-    // =========================================================================
-    // ВСПЛЫВАЮЩАЯ ПАНЕЛЬ ПРИ ВЫДЕЛЕНИИ ТЕКСТА (BUBBLE TOOLBAR)
-    // =========================================================================
+    // ВСПЛЫВАЮЩАЯ ПАНЕЛЬ ФОРМАТИРОВАНИЯ
     const ft = document.getElementById("floatingToolbar");
 
     function getActiveEditableFromSelection() {
@@ -1313,25 +1665,17 @@
 
     function updateFloatingToolbar() {
       const ed = getActiveEditableFromSelection();
-      if (!ed) {
-        hideFloatingToolbar();
-        return;
-      }
+      if (!ed) { hideFloatingToolbar(); return; }
       lastFocusedEditor = ed;
       const sel = window.getSelection();
       const range = sel.getRangeAt(0);
       const rect = range.getBoundingClientRect();
-      if (!rect || (rect.width === 0 && rect.height === 0)) {
-        hideFloatingToolbar();
-        return;
-      }
+      if (!rect || (rect.width === 0 && rect.height === 0)) { hideFloatingToolbar(); return; }
 
-      // Определяем текущий размер шрифта выделенного текста
       const anchorEl = sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode;
       const computedPx = Math.round(parseFloat(window.getComputedStyle(anchorEl).fontSize)) || 16;
       document.getElementById("ftSizeLabel").textContent = computedPx + "px";
 
-      // Позиционируем панель прямо над выделением (с защитой от выхода за край экрана)
       let top = rect.top - 10;
       if (top < 64) top = rect.bottom + 46;
       let left = rect.left + rect.width / 2;
@@ -1343,15 +1687,12 @@
       ft.classList.add("visible");
     }
 
-    function hideFloatingToolbar() {
-      ft.classList.remove("visible");
-    }
+    function hideFloatingToolbar() { ft.classList.remove("visible"); }
 
     document.addEventListener("selectionchange", () => {
       if (!editDraft) return;
       const sel = window.getSelection();
       if (!sel || sel.isCollapsed) {
-        // Не прячем если открыт color picker
         if (document.activeElement?.type !== "color") hideFloatingToolbar();
       }
     });
@@ -1380,7 +1721,6 @@
       saveSelection();
     };
 
-    // Плавное изменение размера шрифта выделенного текста (A+ / A-)
     window.changeSelectionSize = function(delta) {
       const ed = getActiveEditableFromSelection();
       if (!ed) return;
@@ -1389,7 +1729,6 @@
       const currentPx = Math.round(parseFloat(window.getComputedStyle(anchorEl).fontSize)) || 16;
       const nextPx = Math.max(10, Math.min(64, currentPx + delta));
 
-      // Надежное оборачивание через временный font[size="7"] — работает даже на куске из нескольких строк
       document.execCommand("styleWithCSS", false, false);
       document.execCommand("fontSize", false, "7");
 
@@ -1399,15 +1738,11 @@
         const span = document.createElement("span");
         span.style.fontSize = nextPx + "px";
         while (fontEl.firstChild) span.appendChild(fontEl.firstChild);
-        // Убираем старые вложенные font-size чтобы не перебивали новый
-        span.querySelectorAll("span").forEach(inner => {
-          if (inner.style.fontSize) inner.style.fontSize = "";
-        });
+        span.querySelectorAll("span").forEach(inner => { if (inner.style.fontSize) inner.style.fontSize = ""; });
         fontEl.replaceWith(span);
         createdSpans.push(span);
       });
 
-      // Восстанавливаем выделение на новых спанах, чтобы можно было кликать A+ много раз подряд
       if (createdSpans.length > 0) {
         const newRange = document.createRange();
         newRange.setStartBefore(createdSpans[0]);
@@ -1428,12 +1763,7 @@
       hideFloatingToolbar();
     };
 
-    // =========================================================================
-    // ВСТАВКА ВИДЖЕТОВ И НАСТРОЙКА ФОНА
-    // =========================================================================
-    window.toggleStylePopover = function() {
-      document.getElementById("stylePopover")?.classList.toggle("open");
-    };
+    window.toggleStylePopover = () => document.getElementById("stylePopover")?.classList.toggle("open");
 
     window.applyTheme = function(bg, fg) {
       editDraft.page_style.bgColor = bg;
@@ -1455,7 +1785,6 @@
       const target = lastFocusedEditor || document.getElementById("mainWysiwyg");
       if (!target) return;
       target.focus();
-
       let html = "";
       if (type === "callout") {
         html = `<div class="scp-callout"><p>Текст врезки или протокола...</p></div><p><br></p>`;
@@ -1488,9 +1817,7 @@
       }
     };
 
-    // =========================================================================
-    // СОХРАНЕНИЕ И УДАЛЕНИЕ СТАТЬИ В SUPABASE
-    // =========================================================================
+    // СОХРАНЕНИЕ И УДАЛЕНИЕ СТАТЬИ
     window.saveArticle = async function() {
       syncDraftFromDOM();
       const record = {
@@ -1511,16 +1838,22 @@
         }
       };
 
+      // Только админ меняет теги и запрет на звёздочки
+      if (isAdmin()) {
+        record.admin_tag_id = editDraft.admin_tag_id || null;
+        record.ratings_disabled = Boolean(editDraft.ratings_disabled);
+      }
+
       if (editDraft.id) {
         const { error } = await sb.from("articles").update(record).eq("id", editDraft.id);
         if (error) return alert("Ошибка сохранения: " + error.message);
         const id = editDraft.id;
-        await loadArticles();
+        await loadAllData();
         viewArticle(id);
       } else {
         const { data, error } = await sb.from("articles").insert(record).select().single();
         if (error) return alert("Ошибка сохранения: " + error.message);
-        await loadArticles();
+        await loadAllData();
         viewArticle(data.id);
       }
     };
@@ -1529,23 +1862,64 @@
       if (!confirm("Точно удалить эту статью?")) return;
       const { error } = await sb.from("articles").delete().eq("id", id);
       if (error) return alert("Ошибка: " + error.message);
-      await loadArticles();
+      await loadAllData();
       renderHome();
     };
 
     // =========================================================================
-    // ПАНЕЛЬ АДМИНА (УПРАВЛЕНИЕ РЕДАКТОРАМИ)
+    // АДМИН-ПАНЕЛЬ (РЕДАКТОРЫ + СВОИ ТЕГИ)
     // =========================================================================
-    window.renderAdminPanel = async function() {
+    window.renderAdminPanel = async function(tab = "users") {
       if (!isAdmin()) return;
       hideFloatingToolbar();
       activeArticleId = null;
       editDraft = null;
+      document.getElementById("navHome").classList.remove("active");
       renderSidebar();
 
-      const { data: users, error } = await sb.from("profiles").select("*");
       const main = document.getElementById("mainContainer");
 
+      const tabsNav = `
+        <div class="admin-tabs">
+          <button class="btn btn-sm ${tab === "users" ? "btn-accent" : ""}" onclick="renderAdminPanel('users')">👥 Редакторы и роли</button>
+          <button class="btn btn-sm ${tab === "tags" ? "btn-accent" : ""}" onclick="renderAdminPanel('tags')">🏷 Свои теги (${customTags.length})</button>
+        </div>
+      `;
+
+      if (tab === "tags") {
+        const tagRows = customTags.length
+          ? customTags.map(t => `
+              <div class="home-link-row" style="cursor:default; transform:none;">
+                <span class="admin-tag-badge" style="--tag-c:${escAttr(t.color)};">${esc(t.label)}</span>
+                <button class="btn btn-sm" style="color:#ff6b7a;" onclick="deleteCustomTag('${t.id}')">🗑 Удалить</button>
+              </div>
+            `).join("")
+          : `<p style="color:var(--text-dim);">Вы еще не создали ни одного тега.</p>`;
+
+        main.innerHTML = `
+          <div class="paper">
+            <div class="home-header">
+              <div>
+                <h1>Админ-панель</h1>
+                <div style="color:var(--text-dim); font-size:14px; margin-top:6px;">Создавайте свои плашки (например: 🔍Канон Вселенной Бинэна) и вешайте их на статьи</div>
+              </div>
+            </div>
+            ${tabsNav}
+            <div class="tag-create-box">
+              <input type="text" id="adminNewTagLabel" class="input-field" style="flex:1; min-width:220px; margin:0;" placeholder="🔍Канон Вселенной Бинэна">
+              <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-dim);">
+                Цвет:
+                <input type="color" id="adminNewTagColor" value="#3b82f6" style="width:36px; height:36px; border:none; background:transparent; cursor:pointer;">
+              </label>
+              <button class="btn btn-accent" onclick="createTagFromAdminPanel()">+ Создать тег</button>
+            </div>
+            <div class="home-list">${tagRows}</div>
+          </div>
+        `;
+        return;
+      }
+
+      const { data: users, error } = await sb.from("profiles").select("*");
       if (error) {
         main.innerHTML = `<div class="paper"><p>Ошибка: ${esc(error.message)}</p></div>`;
         return;
@@ -1557,7 +1931,7 @@
             <div style="font-weight:600;">${esc(u.nickname)}</div>
             <div style="font-size:12px; color:var(--text-dim);">${esc(u.email)}</div>
           </div>
-          <select onchange="updateUserRole('${u.id}', this.value)" style="background:var(--bg-app); color:#fff; border:1px solid var(--border-dark); padding:7px 10px; border-radius:8px;">
+          <select onchange="updateUserRole('${u.id}', this.value)" class="compact-select">
             <option value="reader" ${u.role === "reader" ? "selected" : ""}>Читатель</option>
             <option value="editor" ${u.role === "editor" ? "selected" : ""}>Редактор</option>
             <option value="admin" ${u.role === "admin" ? "selected" : ""}>Админ</option>
@@ -1569,13 +1943,34 @@
         <div class="paper">
           <div class="home-header">
             <div>
-              <h1>Управление редакторами</h1>
-              <div style="color:var(--text-dim); font-size:14px; margin-top:6px;">Назначьте роль «Редактор» тем, кто может писать и править статьи</div>
+              <h1>Админ-панель</h1>
+              <div style="color:var(--text-dim); font-size:14px; margin-top:6px;">Назначайте редакторов и управляйте тегами сайта</div>
             </div>
           </div>
+          ${tabsNav}
           <div class="home-list">${rows}</div>
         </div>
       `;
+    };
+
+    window.createTagFromAdminPanel = async function() {
+      const label = document.getElementById("adminNewTagLabel").value.trim();
+      const color = document.getElementById("adminNewTagColor").value;
+      if (!label) return alert("Введите название тега.");
+      const { data, error } = await sb.from("custom_tags").insert({ label, color }).select().single();
+      if (error) return alert("Ошибка: " + error.message);
+      customTags.push(data);
+      renderAdminPanel("tags");
+    };
+
+    window.deleteCustomTag = async function(tagId) {
+      if (!confirm("Удалить этот тег? Он снимется со всех статей.")) return;
+      const { error } = await sb.from("custom_tags").delete().eq("id", tagId);
+      if (error) return alert("Ошибка: " + error.message);
+      customTags = customTags.filter(t => t.id !== tagId);
+      articles.forEach(a => { if (a.admin_tag_id === tagId) a.admin_tag_id = null; });
+      if (homeTagFilter === tagId) homeTagFilter = "all";
+      renderAdminPanel("tags");
     };
 
     window.updateUserRole = async function(uid, role) {
@@ -1607,10 +2002,7 @@
       const errEl = document.getElementById("authErr");
       errEl.textContent = "";
 
-      if (!email || !password) {
-        errEl.textContent = "Введите email и пароль.";
-        return;
-      }
+      if (!email || !password) { errEl.textContent = "Введите email и пароль."; return; }
 
       if (isSignUp) {
         const { data, error } = await sb.auth.signUp({ email, password, options: { data: { nickname } } });
@@ -1631,9 +2023,7 @@
       renderHome();
     };
 
-    // =========================================================================
-    // БЕЗОПАСНАЯ ОЧИСТКА HTML (СОХРАНЯЕТ РАЗМЕРЫ, ЦВЕТА, СПОЙЛЕРЫ, КАРТИНКИ)
-    // =========================================================================
+    // БЕЗОПАСНАЯ ОЧИСТКА HTML
     function sanitizeHtml(dirty) {
       const doc = new DOMParser().parseFromString(dirty || "", "text/html");
       const allowedTags = new Set([
