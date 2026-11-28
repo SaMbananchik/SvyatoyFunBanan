@@ -1,392 +1,1307 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>АРХИВ ФОНДА // БАЗА ДАННЫХ ЛОРА</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SCP Foundation — Архив Объектов и Карт</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0b0d10;
-      --panel: #13171d;
-      --border: #28303d;
-      --accent: #e03c31;
-      --accent-dim: rgba(224, 60, 49, 0.15);
-      --text: #d8dee9;
-      --muted: #7b889e;
-      --green: #4caf50;
+      --scp-red: #990011;
+      --scp-red-bright: #c81d25;
+      --bg-outer: #141416;
+      --bg-header: #1c1c20;
+      --bg-sidebar: #f4f4f4;
+      --bg-paper: #ffffff;
+      --text-paper: #1f1f1f;
+      --border-paper: #cccccc;
+      --muted: #666666;
+      --sans: 'Inter', Verdana, sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+      --serif: 'Merriweather', Georgia, serif;
     }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: 'Consolas', 'Courier New', monospace;
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
+      background: var(--bg-outer);
+      color: var(--text-paper);
+      font-family: var(--sans);
       min-height: 100vh;
-    }
-    /* Боковая панель */
-    .sidebar {
-      width: 300px;
-      background: var(--panel);
-      border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      padding: 20px;
+    }
+
+    /* ШАПКА В СТИЛЕ SCP WIKIDOT */
+    .scp-topbar {
+      background: linear-gradient(180deg, #2b090c 0%, #161619 100%);
+      border-bottom: 3px solid var(--scp-red);
+      color: #fff;
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .scp-logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+    }
+    .scp-emblem {
+      width: 52px;
+      height: 52px;
       flex-shrink: 0;
     }
-    .logo {
-      font-size: 18px;
-      font-weight: bold;
-      color: var(--accent);
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 15px;
-      margin-bottom: 15px;
-      letter-spacing: 1px;
+    .scp-titles h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.5px;
+      font-weight: 700;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.6);
     }
-    .search-box {
-      width: 100%;
-      padding: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-family: inherit;
-      margin-bottom: 15px;
+    .scp-titles p {
+      margin: 2px 0 0 0;
+      font-size: 12px;
+      color: #d4b8bb;
+      font-family: var(--mono);
     }
-    .article-list {
-      flex: 1;
-      overflow-y: auto;
+
+    .topbar-actions {
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .user-chip {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
       gap: 8px;
     }
-    .nav-item {
-      padding: 10px 12px;
-      background: rgba(255,255,255,0.02);
-      border: 1px solid var(--border);
-      cursor: pointer;
-      transition: 0.15s;
-    }
-    .nav-item:hover, .nav-item.active {
-      border-color: var(--accent);
-      background: var(--accent-dim);
-    }
-    .nav-code { font-size: 11px; color: var(--accent); }
-    .nav-title { font-size: 14px; font-weight: bold; margin-top: 3px; }
-    .btn-create {
-      margin-top: 15px;
-      padding: 12px;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      font-family: inherit;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .btn-create:hover { opacity: 0.9; }
-
-    /* Основной экран */
-    .main {
-      flex: 1;
-      padding: 35px;
-      max-width: 950px;
-      overflow-y: auto;
-    }
-    .meta-bar {
-      display: flex;
-      gap: 15px;
-      flex-wrap: wrap;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-    .badge {
-      background: var(--accent-dim);
-      color: var(--accent);
-      border: 1px solid var(--accent);
-      padding: 2px 8px;
-    }
-    h1 {
-      margin: 0 0 20px 0;
-      font-size: 28px;
-      border-bottom: 2px solid var(--border);
-      padding-bottom: 12px;
-    }
-    .summary-text {
-      line-height: 1.65;
-      white-space: pre-wrap;
-      background: var(--panel);
-      padding: 20px;
-      border-left: 3px solid var(--accent);
-      margin-bottom: 25px;
-    }
-
-    /* Кнопки внутри статьи */
-    .tabs-header {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 10px;
+    .role-badge {
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
       text-transform: uppercase;
     }
-    .tabs-buttons {
+    .role-reader { background: #444; color: #ddd; }
+    .role-editor { background: #14532d; color: #86efac; }
+    .role-admin { background: var(--scp-red); color: #fff; }
+
+    /* ОСНОВНАЯ СЕТКА WIKI */
+    .wiki-container {
+      max-width: 1320px;
+      width: 100%;
+      margin: 22px auto;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 22px;
+      flex: 1;
+    }
+
+    /* БОКОВАЯ ПАНЕЛЬ НАВИГАЦИИ */
+    .wiki-sidebar {
+      background: #f7f7f7;
+      border: 1px solid #bbb;
+      border-radius: 4px;
+      padding: 14px;
+      align-self: start;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+    }
+    .side-block {
+      margin-bottom: 18px;
+    }
+    .side-heading {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--scp-red);
+      border-bottom: 1px solid var(--scp-red);
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+    .side-link {
+      display: block;
+      padding: 6px 8px;
+      font-size: 13px;
+      color: #222;
+      text-decoration: none;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: 0.12s;
+    }
+    .side-link:hover, .side-link.active {
+      background: #e6d5d7;
+      color: var(--scp-red);
+      font-weight: 600;
+    }
+    .side-search {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid #aaa;
+      border-radius: 3px;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    /* КНОПКИ */
+    .btn {
+      padding: 7px 13px;
+      border: 1px solid #999;
+      background: #eee;
+      color: #111;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 3px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.15s;
+    }
+    .btn:hover { background: #e0e0e0; }
+    .btn-scp {
+      background: var(--scp-red);
+      border-color: #600;
+      color: #fff;
+    }
+    .btn-scp:hover { background: var(--scp-red-bright); }
+    .btn-dark {
+      background: #25252b;
+      border-color: #444;
+      color: #eee;
+    }
+    .btn-dark:hover { background: #32323a; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    /* ЛИСТ ДОКУМЕНТА (САМА СТРАНИЦА) */
+    .wiki-paper {
+      background: var(--bg-paper);
+      color: var(--text-paper);
+      border: 1px solid #bbb;
+      border-radius: 4px;
+      padding: 32px 40px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.45);
+      min-height: 650px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* ПЛАШКА КЛАССИФИКАЦИИ ACS В СТИЛЕ SCP */
+    .acs-header {
+      border: 2px solid currentColor;
+      padding: 12px 16px;
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--mono);
+    }
+    .acs-left .item-num {
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .acs-left .item-map {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+    .acs-right {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .acs-tag {
+      padding: 4px 10px;
+      border: 1.5px solid var(--scp-red);
+      color: var(--scp-red);
+      font-weight: 700;
+      font-size: 12px;
+      background: rgba(153, 0, 17, 0.08);
+    }
+
+    .page-main-title {
+      font-size: 28px;
+      margin: 0 0 18px 0;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(128,128,128,0.35);
+    }
+
+    /* БЛОКИ КОНСТРУКТОРА В РЕЖИМЕ ЧТЕНИЯ */
+    .render-block { margin-bottom: 18px; }
+    .block-text { line-height: 1.7; white-space: pre-wrap; }
+    .block-heading {
+      font-size: 1.35em;
+      font-weight: 700;
+      border-bottom: 1px solid rgba(128,128,128,0.3);
+      padding-bottom: 4px;
+      margin-top: 24px;
+    }
+    .block-scp-box {
+      border: 1px solid #888;
+      border-left: 5px solid var(--scp-red);
+      background: rgba(128, 128, 128, 0.08);
+      padding: 14px 18px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+    .block-alert {
+      border: 2px solid var(--scp-red);
+      background: rgba(153, 0, 17, 0.1);
+      padding: 14px 18px;
+      text-align: center;
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+    .block-image {
+      float: right;
+      max-width: 300px;
+      margin: 0 0 14px 20px;
+      border: 1px solid #777;
+      background: rgba(128,128,128,0.1);
+      padding: 6px;
+      font-size: 12px;
+      text-align: center;
+    }
+    .block-image.center {
+      float: none;
+      max-width: 100%;
+      margin: 16px auto;
+    }
+    .block-image img {
+      max-width: 100%;
+      display: block;
+      margin: 0 auto 6px auto;
+    }
+
+    /* СПОЙЛЕР WIKIDOT (+ Открыть / - Закрыть) */
+    .wikidot-spoiler-btn {
+      color: var(--scp-red);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-block;
+      padding: 4px 0;
+      user-select: none;
+    }
+    .wikidot-spoiler-btn:hover { text-decoration: underline; }
+    .wikidot-spoiler-body {
+      display: none;
+      margin-top: 8px;
+      padding: 14px;
+      border: 1px dashed #888;
+      background: rgba(128,128,128,0.06);
+      white-space: pre-wrap;
+      line-height: 1.65;
+    }
+    .wikidot-spoiler-body.open { display: block; }
+
+    /* ВЛОЖЕННЫЕ КНОПКИ И ПОДСТРАНИЦЫ (YUI TABS В СТИЛЕ SCP) */
+    .scp-tabs-container {
+      margin: 22px 0;
+      border: 1px solid #888;
+    }
+    .scp-tabs-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 20px;
+      background: rgba(128,128,128,0.15);
+      border-bottom: 2px solid var(--scp-red);
     }
-    .tab-btn {
-      padding: 10px 18px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--text);
+    .scp-tab-btn {
+      padding: 9px 16px;
+      border: none;
+      border-right: 1px solid rgba(128,128,128,0.3);
+      background: transparent;
+      color: inherit;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .scp-tab-btn:hover { background: rgba(153,0,17,0.12); }
+    .scp-tab-btn.active {
+      background: var(--scp-red);
+      color: #fff;
+    }
+    .scp-tab-pane {
+      padding: 18px 20px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+    .scp-tab-pane-title {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--scp-red);
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+
+    /* ВИЗУАЛЬНЫЙ КОНСТРУКТОР СТРАНИЦЫ */
+    .builder-toolbar {
+      background: #1e1e24;
+      color: #fff;
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      border: 1px solid #3a3a45;
+    }
+    .builder-toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .builder-toolbar-row:last-child { margin-bottom: 0; }
+    .builder-toolbar label {
+      font-size: 11px;
+      color: #bbb;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .builder-toolbar input, .builder-toolbar select {
+      background: #121216;
+      border: 1px solid #444;
+      color: #fff;
+      padding: 5px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .editable-block {
+      border: 1px dashed #888;
+      border-radius: 4px;
+      padding: 12px;
+      margin-bottom: 14px;
+      background: rgba(128,128,128,0.04);
+      position: relative;
+    }
+    .editable-block:hover { border-color: var(--scp-red); }
+    .block-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0,0,0,0.07);
+      padding: 5px 8px;
+      margin-bottom: 8px;
+      border-radius: 3px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .editable-block textarea, .editable-block input[type="text"] {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #aaa;
+      border-radius: 3px;
+      font-family: inherit;
+      font-size: inherit;
+      background: rgba(255,255,255,0.85);
+      color: #111;
+    }
+
+    .add-block-palette {
+      border: 2px dashed var(--scp-red);
+      background: rgba(153,0,17,0.04);
+      padding: 14px;
+      border-radius: 6px;
+      text-align: center;
+      margin: 20px 0;
+    }
+    .palette-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    /* МОДАЛКА АВТОРИЗАЦИИ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      place-items: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: grid; }
+    .modal-box {
+      background: #fff;
+      color: #111;
+      border-top: 4px solid var(--scp-red);
+      padding: 24px;
+      width: 100%;
+      max-width: 390px;
+      border-radius: 4px;
+    }
+    .modal-box input {
+      width: 100%;
+      padding: 9px;
+      margin: 6px 0 14px 0;
+      border: 1px solid #aaa;
+      border-radius: 3px;
+    }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .home-card {
+      border: 1px solid #bbb;
+      border-left: 4px solid var(--scp-red);
+      padding: 14px;
+      background: #fafafa;
       cursor: pointer;
       transition: 0.15s;
     }
-    .tab-btn:hover { border-color: var(--accent); }
-    .tab-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-      font-weight: bold;
-    }
-    .tab-content-box {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      padding: 20px;
-      line-height: 1.6;
-      white-space: pre-wrap;
-      min-height: 120px;
-    }
-    .tab-content-title {
-      color: var(--accent);
-      font-weight: bold;
-      margin-bottom: 10px;
-      font-size: 16px;
-    }
+    .home-card:hover { background: #f2e8e9; transform: translateY(-2px); }
 
-    /* Конструктор статей */
-    .editor-group { margin-bottom: 15px; }
-    .editor-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
-    .editor-group input, .editor-group textarea {
-      width: 100%;
-      padding: 10px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-family: inherit;
-    }
-    .sub-card {
-      border: 1px dashed var(--border);
-      padding: 15px;
-      margin-bottom: 12px;
-      background: rgba(255,255,255,0.01);
-    }
-    .btn-secondary {
-      padding: 8px 14px;
-      background: var(--panel);
-      border: 1px solid var(--text);
-      color: var(--text);
-      font-family: inherit;
-      cursor: pointer;
-      margin-right: 10px;
-    }
-    .code-output {
-      margin-top: 20px;
-      background: #050608;
-      border: 1px solid var(--green);
-      padding: 15px;
-      color: #a3be8c;
-      font-size: 12px;
-      white-space: pre-wrap;
-      word-break: break-all;
-    }
-
-    @media (max-width: 768px) {
-      body { flex-direction: column; }
-      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+    @media (max-width: 820px) {
+      .wiki-container { grid-template-columns: 1fr; }
+      .wiki-paper { padding: 20px; }
+      .block-image { float: none; max-width: 100%; margin: 12px 0; }
     }
   </style>
 </head>
 <body>
 
-  <aside class="sidebar">
-    <div class="logo">SCP // БАЗА ДАННЫХ КАРТ</div>
-    <input type="text" id="searchInput" class="search-box" placeholder="Поиск по названию или карте...">
-    <div class="article-list" id="articleList"></div>
-    <button class="btn-create" onclick="openEditor()">+ НАПИСАТЬ СТАТЬЮ</button>
-  </aside>
+  <!-- ВЕРХНЯЯ ШАПКА SCP FOUNDATION -->
+  <header class="scp-topbar">
+    <div class="scp-logo-wrap" onclick="renderHome()">
+      <svg class="scp-emblem" viewBox="0 0 100 100" fill="none" stroke="#ffffff" stroke-width="5">
+        <circle cx="50" cy="50" r="36" />
+        <circle cx="50" cy="50" r="22" stroke-dasharray="32 14" />
+        <path d="M50 8 L50 24 M14 71 L28 63 M86 71 L72 63" stroke-width="6"/>
+        <polygon points="50,33 36,58 64,58" fill="none" stroke="#c81d25" stroke-width="4"/>
+      </svg>
+      <div class="scp-titles">
+        <h1>SCP Foundation</h1>
+        <p>Обезопасить. Удержать. Сохранить. // Архив Лора Карт</p>
+      </div>
+    </div>
 
-  <main class="main" id="mainContent"></main>
+    <div class="topbar-actions" id="topbarAuthArea"></div>
+  </header>
 
-  <script src="articles.js"></script>
+  <!-- ОСНОВНОЙ КОНТЕЙНЕР -->
+  <div class="wiki-container">
+    <!-- ЛЕВЫЙ САЙДБАР WIKI -->
+    <aside class="wiki-sidebar">
+      <div class="side-block">
+        <div class="side-heading">Навигация Фонда</div>
+        <a class="side-link" onclick="renderHome()">🏠 Главная страница</a>
+        <a class="side-link" id="sideCreateBtn" style="display:none; color:var(--scp-red); font-weight:700;" onclick="openPageBuilder()">➕ Создать страницу</a>
+        <a class="side-link" id="sideAdminBtn" style="display:none;" onclick="renderAdminPanel()">👑 Управление редакторами</a>
+      </div>
+
+      <div class="side-block">
+        <div class="side-heading">Архив объектов и карт</div>
+        <input type="text" class="side-search" id="searchBox" placeholder="Поиск по коду или карте..." oninput="renderSidebarList()">
+        <div id="sidebarArticlesList"></div>
+      </div>
+
+      <div class="side-block" style="font-size:11px; color:#666; line-height:1.4;">
+        <div class="side-heading">Внимание</div>
+        Любое несанкционированное изменение документации отслеживается МОГ.
+      </div>
+    </aside>
+
+    <!-- ПРАВАЯ РАБОЧАЯ ОБЛАСТЬ (ЛИСТ ДОКУМЕНТА) -->
+    <main class="wiki-paper" id="paperCanvas"></main>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО ВХОДА / РЕГИСТРАЦИИ -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal">
+      <h3 style="margin-top:0; color:var(--scp-red);" id="authModalTitle">Вход в систему Фонда</h3>
+      <div id="regNickWrap" style="display:none;">
+        <label style="font-size:12px;">Никнейм / Позывной сотрудника</label>
+        <input type="text" id="authNick" placeholder="Д-р Бридж">
+      </div>
+      <label style="font-size:12px;">Электронная почта</label>
+      <input type="email" id="authEmail" placeholder="researcher@scp.org">
+      <label style="font-size:12px;">Пароль (от 6 символов)</label>
+      <input type="password" id="authPass" placeholder="••••••">
+      <div id="authErr" style="color:var(--scp-red); font-size:12px; margin-bottom:10px;"></div>
+      <button class="btn btn-scp" style="width:100%;" id="authSubmitBtn" onclick="handleAuthSubmit()">Войти</button>
+      <div style="margin-top:12px; font-size:12px; text-align:center;">
+        <a href="#" onclick="switchAuthMode(event)" id="authToggleLink">Нет аккаунта? Зарегистрироваться</a>
+      </div>
+      <button class="btn" style="width:100%; margin-top:10px;" onclick="closeAuthModal()">Отмена</button>
+    </div>
+  </div>
+
   <script>
-    let currentArticleIndex = 0;
-    let currentTabIndex = 0;
+    // =========================================================================
+    // ВСТАВЬ СЮДА ДАННЫЕ ИЗ SUPABASE (Project Settings -> API):
+    // =========================================================================
+    const SUPABASE_URL = "ВСТАВЬ_СЮДА_PROJECT_URL";
+    const SUPABASE_ANON_KEY = "ВСТАВЬ_СЮДА_ANON_PUBLIC_KEY";
 
-    function renderSidebar(filter = '') {
-      const list = document.getElementById('articleList');
-      list.innerHTML = '';
-      LORE_DATABASE.forEach((art, index) => {
-        const searchStr = `${art.title} ${art.code} ${art.map}`.toLowerCase();
-        if (!searchStr.includes(filter.toLowerCase())) return;
+    const useSupabase = !SUPABASE_URL.includes("ВСТАВЬ_СЮДА");
+    const sb = useSupabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-        const div = document.createElement('div');
-        div.className = `nav-item ${index === currentArticleIndex ? 'active' : ''}`;
-        div.innerHTML = `
-          <div class="nav-code">${art.code}</div>
-          <div class="nav-title">${art.title}</div>
-        `;
-        div.onclick = () => {
-          currentArticleIndex = index;
-          currentTabIndex = 0;
-          renderSidebar(document.getElementById('searchInput').value);
-          renderArticle();
-        };
-        list.appendChild(div);
-      });
-    }
+    // Стартовый пример статьи в формате блочного конструктора (Подлодка №78)
+    const DEFAULT_ARTICLES = [
+      {
+        id: "demo-sub-78",
+        code: "ОБЪЕКТ // ПЛ-78",
+        title: "Лор Подлодки №78",
+        map_name: "Карта: Морской Периметр",
+        object_class: "Евклид",
+        clearance: "Уровень 3",
+        author_name: "Куратор Архива",
+        page_style: {
+          bgColor: "#ffffff",
+          textColor: "#1f1f1f",
+          fontSize: 15,
+          fontFamily: "'Inter', sans-serif"
+        },
+        blocks: [
+          {
+            type: "alert",
+            text: "ВНИМАНИЕ: ДОСТУП К МАТЕРИАЛАМ ПО ОБЪЕКТУ ПЛ-78 ОГРАНИЧЕН 3 УРОВНЕМ ДОПУСКА"
+          },
+          {
+            type: "text",
+            text: "Подводная лодка №78 — дизель-электрическая субмарина, обнаруженная в закрытом секторе акватории. Внутренние помещения объекта подвержены пространственной аномалии: длина центрального коридора внутри значительно превышает внешние габариты корпуса."
+          },
+          {
+            type: "heading",
+            text: "Детализированные архивы отсеков"
+          },
+          {
+            type: "tabs",
+            tabs: [
+              {
+                label: "Оборудование",
+                title: "Техническая опись оборудования ПЛ-78",
+                content: "• Гидроакустическая станция «Глубина-4» — работает без внешнего питания.\n• Герметичные переборки 3-го отсека заварены изнутри неизвестным сплавом.\n• Навигационный самописец фиксирует координаты точки на глубине 11 000 метров."
+              },
+              {
+                label: "Персонал",
+                title: "Личный состав и выжившие",
+                content: "По штатному расписанию экипаж насчитывал 38 человек. В ходе первичной зачистки обнаружено только 3 сотрудника в форме без знаков различия.\n\nВсе трое утверждают, что вышли в рейс вчера утром."
+              },
+              {
+                label: "Протокол вскрытия",
+                title: "Аудиозапись с бортового самописца",
+                content: "[02:41] Капитан: Сонар показывает движение прямо под килем.\n[02:43] Вахтенный: Это не другая лодка. Оно стучит в обшивку.\n[02:44] [ДАННЫЕ УДАЛЕНЫ]"
+              }
+            ]
+          },
+          {
+            type: "spoiler",
+            closedLabel: "+ Открыть приложение 78-А: Приказ Совета O5",
+            openLabel: "- Скрыть приложение 78-А",
+            content: "Любые попытки буксировки ПЛ-78 в открытое море строго запрещены. Периметр вокруг лодки замаскирован под зону проведения военно-морских учений."
+          }
+        ]
+      }
+    ];
 
-    function renderArticle() {
-      const main = document.getElementById('mainContent');
-      const art = LORE_DATABASE[currentArticleIndex];
-      if (!art) {
-        main.innerHTML = '<p>База данных пуста. Нажмите «+ Написать статью».</p>';
-        return;
+    let articles = [];
+    let currentUser = null;
+    let currentProfile = null; // { id, email, nickname, role }
+    let activeArticleId = null;
+    let isSignUp = false;
+    let builderState = null; // Состояние открытого конструктора страницы
+
+    async function initApp() {
+      if (useSupabase) {
+        const { data: { session } } = await sb.auth.getSession();
+        if (session?.user) await loadUserProfile(session.user);
+
+        sb.auth.onAuthStateChange(async (_event, session) => {
+          if (session?.user) {
+            await loadUserProfile(session.user);
+          } else {
+            currentUser = null;
+            currentProfile = null;
+            updateAuthUI();
+          }
+        });
+      } else {
+        const saved = localStorage.getItem("scp_wiki_demo_user");
+        if (saved) currentProfile = JSON.parse(saved);
       }
 
-      let tabsHtml = '';
-      if (art.tabs && art.tabs.length > 0) {
-        const buttons = art.tabs.map((t, i) => `
-          <button class="tab-btn ${i === currentTabIndex ? 'active' : ''}" onclick="selectTab(${i})">
-            [ ${t.btnTitle} ]
-          </button>
-        `).join('');
+      updateAuthUI();
+      await fetchArticles();
+    }
 
-        const activeTab = art.tabs[currentTabIndex] || art.tabs[0];
-        tabsHtml = `
-          <div class="tabs-header">Вложенные материалы (нажмите для открытия):</div>
-          <div class="tabs-buttons">${buttons}</div>
-          <div class="tab-content-box">
-            <div class="tab-content-title">// РАЗДЕЛ: ${activeTab.btnTitle.toUpperCase()}</div>
-            <div>${activeTab.content}</div>
+    async function loadUserProfile(user) {
+      currentUser = user;
+      const { data } = await sb.from("profiles").select("*").eq("id", user.id).single();
+      if (data) {
+        currentProfile = data;
+      } else {
+        const newProf = {
+          id: user.id,
+          email: user.email,
+          nickname: user.user_metadata?.nickname || user.email.split("@")[0],
+          role: "reader"
+        };
+        await sb.from("profiles").insert(newProf);
+        currentProfile = newProf;
+      }
+      updateAuthUI();
+    }
+
+    async function fetchArticles() {
+      if (useSupabase) {
+        const { data, error } = await sb.from("articles").select("*").order("created_at", { ascending: false });
+        articles = (!error && data && data.length) ? data : [...DEFAULT_ARTICLES];
+      } else {
+        const local = localStorage.getItem("scp_wiki_demo_articles");
+        articles = local ? JSON.parse(local) : [...DEFAULT_ARTICLES];
+      }
+      renderSidebarList();
+      if (!activeArticleId && !builderState) renderHome();
+    }
+
+    function isEditor() {
+      return currentProfile && (currentProfile.role === "editor" || currentProfile.role === "admin");
+    }
+
+    function isAdmin() {
+      return currentProfile && currentProfile.role === "admin";
+    }
+
+    function updateAuthUI() {
+      const topArea = document.getElementById("topbarAuthArea");
+      const sideCreate = document.getElementById("sideCreateBtn");
+      const sideAdmin = document.getElementById("sideAdminBtn");
+
+      if (currentProfile) {
+        const names = { reader: "Читатель", editor: "Редактор", admin: "Админ" };
+        topArea.innerHTML = `
+          <div class="user-chip">
+            <span>👤 <b>${esc(currentProfile.nickname)}</b></span>
+            <span class="role-badge role-${currentProfile.role}">${names[currentProfile.role] || currentProfile.role}</span>
+          </div>
+          ${isEditor() ? `<button class="btn btn-scp" onclick="openPageBuilder()">+ Создать страницу</button>` : ""}
+          <button class="btn btn-dark" onclick="logout()">Выйти</button>
+        `;
+      } else {
+        topArea.innerHTML = `
+          <button class="btn btn-scp" onclick="openAuthModal()">Войти / Регистрация</button>
+        `;
+      }
+
+      sideCreate.style.display = isEditor() ? "block" : "none";
+      sideAdmin.style.display = isAdmin() ? "block" : "none";
+    }
+
+    window.renderSidebarList = function() {
+      const q = document.getElementById("searchBox").value.toLowerCase();
+      const box = document.getElementById("sidebarArticlesList");
+      box.innerHTML = "";
+
+      articles.forEach(art => {
+        const text = `${art.code} ${art.title} ${art.map_name}`.toLowerCase();
+        if (!text.includes(q)) return;
+
+        const a = document.createElement("a");
+        a.className = `side-link ${art.id === activeArticleId ? "active" : ""}`;
+        a.innerHTML = `<b>${esc(art.code)}</b> — ${esc(art.title)}`;
+        a.onclick = () => viewArticle(art.id);
+        box.appendChild(a);
+      });
+    };
+
+    // ГЛАВНАЯ СТРАНИЦА В СТИЛЕ SCP WIKIDOT
+    window.renderHome = function() {
+      activeArticleId = null;
+      builderState = null;
+      renderSidebarList();
+      const paper = document.getElementById("paperCanvas");
+      paper.style = ""; // Сброс кастомного фона статьи на стандартный лист
+
+      const demoWarning = !useSupabase ? `
+        <div style="background:#fff3cd; border:1px solid #ffeeba; color:#856404; padding:12px; margin-bottom:18px; font-size:13px; border-radius:4px;">
+          ⚠️ <b>Локальный режим предпросмотра:</b> Чтобы подключить общую базу и регистрацию игроков, вставь ключи <code>SUPABASE_URL</code> и <code>SUPABASE_ANON_KEY</code> в код. Сейчас при регистрации тебе сразу выдается роль <b>Админа</b> для теста конструктора.
+        </div>` : "";
+
+      const cards = articles.map(art => `
+        <div class="home-card" onclick="viewArticle('${art.id}')">
+          <div style="font-family:var(--mono); font-size:11px; color:var(--scp-red); font-weight:700;">
+            ${esc(art.code)} • ${esc(art.object_class || "БЕЗ КЛАССА")}
+          </div>
+          <div style="font-size:16px; font-weight:700; margin:6px 0;">${esc(art.title)}</div>
+          <div style="font-size:12px; color:#555;">🗺 ${esc(art.map_name || "Общая база")}</div>
+        </div>
+      `).join("");
+
+      paper.innerHTML = `
+        ${demoWarning}
+        <div class="block-alert" style="margin-bottom:22px;">
+          ПРЕДУПРЕЖДЕНИЕ: БАЗА ДАННЫХ ФОНДА ЯВЛЯЕТСЯ ЗАСЕКРЕЧЕННОЙ. ДОСТУП НЕАВТОРИЗОВАННОГО ПЕРСОНАЛА СТРОГО ЗАПРЕЩЕН.
+        </div>
+
+        <h1 class="page-main-title">Добро пожаловать в Архив Лора и Карт</h1>
+        <p style="line-height:1.65;">
+          Данный портал предназначен для ведения документации по объектам, аномальным зонам, подводным комплексам и событиям игровых карт. 
+          Зарегистрированные редакторы могут собирать собственные страницы с помощью встроенного визуального конструктора блоков.
+        </p>
+
+        <h2 class="block-heading">Зарегистрированные объекты и локации (${articles.length})</h2>
+        <div class="home-grid">${cards}</div>
+      `;
+    };
+
+    // ПРОСМОТР СТРАНИЦЫ (РЕНДЕР ВСЕХ БЛОКОВ КОНСТРУКТОРА)
+    window.viewArticle = function(id) {
+      activeArticleId = id;
+      builderState = null;
+      renderSidebarList();
+
+      const art = articles.find(a => a.id === id);
+      if (!art) return renderHome();
+
+      const paper = document.getElementById("paperCanvas");
+      const st = art.page_style || {};
+      paper.style.background = st.bgColor || "#ffffff";
+      paper.style.color = st.textColor || "#1f1f1f";
+      paper.style.fontSize = (st.fontSize || 15) + "px";
+      paper.style.fontFamily = st.fontFamily || "'Inter', sans-serif";
+
+      const editBar = isEditor() ? `
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-bottom:14px;">
+          <button class="btn btn-scp" onclick="openPageBuilder('${art.id}')">🛠 Редактировать страницу в конструкторе</button>
+          <button class="btn" onclick="deleteArticle('${art.id}')">🗑 Удалить</button>
+        </div>
+      ` : "";
+
+      const blocksHtml = (art.blocks || []).map((b, idx) => renderSingleBlock(b, idx)).join("");
+
+      paper.innerHTML = `
+        ${editBar}
+        <div class="acs-header">
+          <div class="acs-left">
+            <div class="item-num">${esc(art.code)}</div>
+            <div class="item-map">${esc(art.map_name || "Сектор не указан")}</div>
+          </div>
+          <div class="acs-right">
+            <span class="acs-tag">КЛАСС: ${esc(art.object_class || "Н/Д")}</span>
+            <span class="acs-tag">${esc(art.clearance || "УРОВЕНЬ 2")}</span>
+          </div>
+        </div>
+
+        <h1 class="page-main-title">${esc(art.title)}</h1>
+        <div>${blocksHtml}</div>
+        <div style="clear:both;"></div>
+
+        <div style="margin-top:34px; padding-top:12px; border-top:1px solid rgba(128,128,128,0.3); font-size:12px; opacity:0.7;">
+          Документ составил: <b>${esc(art.author_name || "Сотрудник Фонда")}</b>
+        </div>
+      `;
+    };
+
+    function renderSingleBlock(b, idx) {
+      if (b.type === "text") {
+        return `<div class="render-block block-text" style="text-align:${b.align || 'left'}; font-size:${b.customSize ? b.customSize + 'px' : 'inherit'};">${esc(b.text)}</div>`;
+      }
+      if (b.type === "heading") {
+        return `<h2 class="render-block block-heading">${esc(b.text)}</h2>`;
+      }
+      if (b.type === "box") {
+        return `<div class="render-block block-scp-box" style="border-left-color:${b.borderColor || '#990011'}; background:${b.bgColor || 'rgba(128,128,128,0.08)'};">${esc(b.text)}</div>`;
+      }
+      if (b.type === "alert") {
+        return `<div class="render-block block-alert" style="border-color:${b.borderColor || '#990011'}; color:${b.borderColor || '#990011'};">${esc(b.text)}</div>`;
+      }
+      if (b.type === "image") {
+        return `
+          <div class="block-image ${b.align === 'center' ? 'center' : ''}">
+            <img src="${esc(b.url)}" alt="Фото объекта">
+            <div>${esc(b.caption || "")}</div>
           </div>
         `;
       }
-
-      main.innerHTML = `
-        <div class="meta-bar">
-          <span class="badge">${art.clearance || 'ДОПУСК 2'}</span>
-          <span>КОД: ${art.code}</span>
-          <span>КАРТА: ${art.map}</span>
-        </div>
-        <h1>${art.title}</h1>
-        <div class="summary-text">${art.summary}</div>
-        ${tabsHtml}
-      `;
+      if (b.type === "spoiler") {
+        const spId = `sp_${idx}_${Math.random().toString(36).slice(2,7)}`;
+        return `
+          <div class="render-block">
+            <div class="wikidot-spoiler-btn" onclick="toggleSpoiler('${spId}', this, '${escAttr(b.closedLabel)}', '${escAttr(b.openLabel)}')">${esc(b.closedLabel || "+ Открыть документ")}</div>
+            <div class="wikidot-spoiler-body" id="${spId}">${esc(b.content)}</div>
+          </div>
+        `;
+      }
+      if (b.type === "tabs") {
+        const tabs = b.tabs || [];
+        if (!tabs.length) return "";
+        const groupId = `tabs_${idx}_${Math.random().toString(36).slice(2,7)}`;
+        const btns = tabs.map((t, tIdx) => `
+          <button class="scp-tab-btn ${tIdx === 0 ? 'active' : ''}" onclick="switchTab('${groupId}', ${tIdx}, this)">
+            ${esc(t.label)}
+          </button>
+        `).join("");
+        const panes = tabs.map((t, tIdx) => `
+          <div class="scp-tab-pane" data-group="${groupId}" style="display:${tIdx === 0 ? 'block' : 'none'};">
+            ${t.title ? `<div class="scp-tab-pane-title">// ${esc(t.title)}</div>` : ""}
+            <div>${esc(t.content)}</div>
+          </div>
+        `).join("");
+        return `
+          <div class="render-block scp-tabs-container">
+            <div class="scp-tabs-bar">${btns}</div>
+            ${panes}
+          </div>
+        `;
+      }
+      return "";
     }
 
-    function selectTab(tabIndex) {
-      currentTabIndex = tabIndex;
-      renderArticle();
-    }
+    window.toggleSpoiler = function(id, btn, closedTxt, openTxt) {
+      const el = document.getElementById(id);
+      const isOpen = el.classList.toggle("open");
+      btn.textContent = isOpen ? (openTxt || "- Скрыть документ") : (closedTxt || "+ Открыть документ");
+    };
 
-    // Встроенный конструктор статей
-    function openEditor() {
-      const main = document.getElementById('mainContent');
-      main.innerHTML = `
-        <h1>КОНСТРУКТОР НОВОЙ СТАТЬИ</h1>
-        <p style="color: var(--muted); font-size: 13px;">Заполните поля, добавьте нужные кнопки-разделы и скопируйте готовый блок в файл <b>articles.js</b> на GitHub.</p>
-        
-        <div class="editor-group">
-          <label>Код объекта / документа (например: SCP-1042 или ПЛ-78)</label>
-          <input id="edCode" placeholder="ОБЪЕКТ: ...">
-        </div>
-        <div class="editor-group">
-          <label>Название статьи (например: Лор Подлодки №78)</label>
-          <input id="edTitle" placeholder="Название">
-        </div>
-        <div class="editor-group">
-          <label>К какой карте относится</label>
-          <input id="edMap" placeholder="Название карты или локации">
-        </div>
-        <div class="editor-group">
-          <label>Уровень допуска</label>
-          <input id="edClearance" value="УРОВЕНЬ ДОПУСКА 3">
-        </div>
-        <div class="editor-group">
-          <label>Основной текст статьи</label>
-          <textarea id="edSummary" rows="4" placeholder="Главное описание..."></textarea>
-        </div>
-
-        <div class="tabs-header" style="margin-top: 20px;">Кнопки внутри статьи (Оборудование, Персонал и т.д.):</div>
-        <div id="subTabsContainer"></div>
-        <button class="btn-secondary" onclick="addSubTabField()">+ Добавить кнопку-раздел</button>
-        <button class="btn-create" onclick="generateArticleCode()">СГЕНЕРИРОВАТЬ КОД ДЛЯ GITHUB</button>
-
-        <div id="generatedResult" style="display:none;">
-          <p style="color: var(--green); font-size: 13px; margin-top: 20px;">
-            Готово! Скопируйте текст ниже и вставьте его в файл <b>articles.js</b> сразу после строки <code>const LORE_DATABASE = [</code>:
-          </p>
-          <div class="code-output" id="codeOutputBox"></div>
-        </div>
-      `;
-      addSubTabField('Оборудование');
-      addSubTabField('Персонал');
-    }
-
-    function addSubTabField(defaultName = '') {
-      const container = document.getElementById('subTabsContainer');
-      const div = document.createElement('div');
-      div.className = 'sub-card';
-      div.innerHTML = `
-        <div class="editor-group">
-          <label>Название кнопки</label>
-          <input class="sub-btn-name" value="${defaultName}" placeholder="Например: Оборудование">
-        </div>
-        <div class="editor-group" style="margin-bottom:0;">
-          <label>Текст мини-статьи при нажатии на кнопку</label>
-          <textarea class="sub-btn-text" rows="3" placeholder="Содержимое раздела..."></textarea>
-        </div>
-      `;
-      container.appendChild(div);
-    }
-
-    function generateArticleCode() {
-      const btnNames = document.querySelectorAll('.sub-btn-name');
-      const btnTexts = document.querySelectorAll('.sub-btn-text');
-      const tabs = [];
-
-      btnNames.forEach((input, i) => {
-        if (input.value.trim()) {
-          tabs.push({
-            btnTitle: input.value.trim(),
-            content: btnTexts[i].value.trim()
-          });
-        }
+    window.switchTab = function(groupId, activeIdx, clickedBtn) {
+      clickedBtn.parentElement.querySelectorAll(".scp-tab-btn").forEach(b => b.classList.remove("active"));
+      clickedBtn.classList.add("active");
+      document.querySelectorAll(`.scp-tab-pane[data-group="${groupId}"]`).forEach((pane, idx) => {
+        pane.style.display = idx === activeIdx ? "block" : "none";
       });
+    };
 
-      const newObj = {
-        id: 'art-' + Date.now(),
-        code: document.getElementById('edCode').value.trim() || 'БЕЗ КОДА',
-        title: document.getElementById('edTitle').value.trim() || 'Без названия',
-        map: document.getElementById('edMap').value.trim() || 'Общая база',
-        clearance: document.getElementById('edClearance').value.trim() || 'ДОПУСК 2',
-        summary: document.getElementById('edSummary').value.trim(),
-        tabs: tabs
+    // =========================================================================
+    // ВИЗУАЛЬНЫЙ КОНСТРУКТОР СТРАНИЦ (PAGE BUILDER)
+    // =========================================================================
+    window.openPageBuilder = function(editId = null) {
+      if (!isEditor()) return alert("Только пользователи с ролью Редактора могут создавать и править страницы.");
+      activeArticleId = null;
+      const existing = editId ? articles.find(a => a.id === editId) : null;
+
+      builderState = existing ? JSON.parse(JSON.stringify(existing)) : {
+        id: null,
+        code: "SCP-XXXX",
+        title: "Новая статья архива",
+        map_name: "Карта: Зона-19",
+        object_class: "Евклид",
+        clearance: "Уровень 3",
+        page_style: {
+          bgColor: "#ffffff",
+          textColor: "#1f1f1f",
+          fontSize: 15,
+          fontFamily: "'Inter', sans-serif"
+        },
+        blocks: [
+          { type: "text", text: "Введите основной текст документа здесь...", align: "left" }
+        ]
       };
 
-      const formatted = JSON.stringify(newObj, null, 2) + ',';
-      document.getElementById('codeOutputBox').textContent = formatted;
-      document.getElementById('generatedResult').style.display = 'block';
+      renderBuilder();
+    };
+
+    function renderBuilder() {
+      const paper = document.getElementById("paperCanvas");
+      const st = builderState.page_style;
+
+      // Применяем выбранный фон и шрифт прямо в реальном времени!
+      paper.style.background = st.bgColor;
+      paper.style.color = st.textColor;
+      paper.style.fontSize = st.fontSize + "px";
+      paper.style.fontFamily = st.fontFamily;
+
+      const blocksEditorHtml = builderState.blocks.map((b, idx) => renderBlockEditor(b, idx)).join("");
+
+      paper.innerHTML = `
+        <!-- ПАНЕЛЬ НАСТРОЕК ДИЗАЙНА СТРАНИЦЫ -->
+        <div class="builder-toolbar">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <strong style="font-family:var(--mono); font-size:13px; color:#ff6b6b;">🛠 КОНСТРУКТОР СТРАНИЦЫ SCP</strong>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-scp" onclick="saveBuiltPage()">💾 Сохранить и опубликовать</button>
+              <button class="btn btn-dark" onclick="${builderState.id ? `viewArticle('${builderState.id}')` : 'renderHome()'}">Отмена</button>
+            </div>
+          </div>
+
+          <div class="builder-toolbar-row">
+            <label>Пресет фона:
+              <select onchange="applyThemePreset(this.value)">
+                <option value="">-- Выбрать стиль --</option>
+                <option value="wiki">Классический лист SCP (Белый)</option>
+                <option value="terminal">Ночной терминал (Темный)</option>
+                <option value="ocean">Подводный отсек (Темно-синий)</option>
+                <option value="crimson">Красная тревога (Бордовый)</option>
+                <option value="oldpaper">Архивная бумага (Бежевый)</option>
+              </select>
+            </label>
+            <label>Цвет фона: <input type="color" value="${st.bgColor}" onchange="updatePageStyle('bgColor', this.value)"></label>
+            <label>Цвет текста: <input type="color" value="${st.textColor}" onchange="updatePageStyle('textColor', this.value)"></label>
+            <label>Размер текста (${st.fontSize}px):
+              <input type="range" min="12" max="24" value="${st.fontSize}" oninput="updatePageStyle('fontSize', Number(this.value))">
+            </label>
+            <label>Шрифт:
+              <select onchange="updatePageStyle('fontFamily', this.value)">
+                <option value="'Inter', sans-serif" ${st.fontFamily.includes('Inter') ? 'selected' : ''}>Стандартный (Wiki Sans)</option>
+                <option value="'JetBrains Mono', monospace" ${st.fontFamily.includes('Mono') ? 'selected' : ''}>Терминальный (Monospace)</option>
+                <option value="'Merriweather', serif" ${st.fontFamily.includes('Merriweather') ? 'selected' : ''}>Книжный / Отчет (Serif)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <!-- ШАПКА ОБЪЕКТА (РЕДАКТИРУЕМАЯ) -->
+        <div class="acs-header" style="gap:10px;">
+          <div style="flex:1; min-width:200px;">
+            <input type="text" value="${escAttr(builderState.code)}" oninput="builderState.code=this.value" placeholder="Код объекта (напр. ПЛ-78)" style="font-weight:700; font-family:var(--mono); margin-bottom:6px; width:100%; padding:6px;">
+            <input type="text" value="${escAttr(builderState.map_name)}" oninput="builderState.map_name=this.value" placeholder="Название карты" style="font-size:12px; width:100%; padding:6px;">
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" value="${escAttr(builderState.object_class)}" oninput="builderState.object_class=this.value" placeholder="Класс (Евклид)" style="width:130px; padding:6px; font-family:var(--mono);">
+            <input type="text" value="${escAttr(builderState.clearance)}" oninput="builderState.clearance=this.value" placeholder="Уровень 3" style="width:130px; padding:6px; font-family:var(--mono);">
+          </div>
+        </div>
+
+        <input type="text" value="${escAttr(builderState.title)}" oninput="builderState.title=this.value" placeholder="Главный заголовок статьи" style="width:100%; font-size:24px; font-weight:700; padding:8px; margin-bottom:20px;">
+
+        <!-- СПИСОК БЛОКОВ СТРАНИЦЫ -->
+        <div id="builderBlocksList">${blocksEditorHtml}</div>
+
+        <!-- ПАЛИТРА ДОБАВЛЕНИЯ НОВЫХ БЛОКОВ -->
+        <div class="add-block-palette">
+          <div style="font-family:var(--mono); font-size:12px; font-weight:700; color:var(--scp-red);">+ ДОБАВИТЬ НОВЫЙ БЛОК НА СТРАНИЦУ</div>
+          <div class="palette-buttons">
+            <button class="btn" onclick="addBlock('text')">📝 Текст</button>
+            <button class="btn" onclick="addBlock('heading')">📌 Подзаголовок</button>
+            <button class="btn" onclick="addBlock('tabs')">📑 Кнопки / Подстраницы</button>
+            <button class="btn" onclick="addBlock('box')">📦 Рамка / Цитата Фонда</button>
+            <button class="btn" onclick="addBlock('spoiler')">👁 Спойлер (+/-)</button>
+            <button class="btn" onclick="addBlock('alert')">⚠️ Плашка тревоги</button>
+            <button class="btn" onclick="addBlock('image')">🖼 Картинка / Схема</button>
+          </div>
+        </div>
+      `;
     }
 
-    document.getElementById('searchInput').addEventListener('input', (e) => {
-      renderSidebar(e.target.value);
-    });
+    function renderBlockEditor(b, idx) {
+      const header = `
+        <div class="block-controls">
+          <span>БЛОК #${idx + 1}: <b>${b.type.toUpperCase()}</b></span>
+          <div style="display:flex; gap:4px;">
+            <button class="btn btn-sm" onclick="insertRedacted(${idx})" title="Вставить [ДАННЫЕ УДАЛЕНЫ]">[ДАННЫЕ УДАЛЕНЫ]</button>
+            <button class="btn btn-sm" onclick="moveBlock(${idx}, -1)">⬆️</button>
+            <button class="btn btn-sm" onclick="moveBlock(${idx}, 1)">⬇️</button>
+            <button class="btn btn-sm" style="color:red;" onclick="removeBlock(${idx})">✖</button>
+          </div>
+        </div>
+      `;
 
-    renderSidebar();
-    renderArticle();
+      let body = "";
+      if (b.type === "text") {
+        body = `
+          <div style="display:flex; gap:10px; margin-bottom:6px; font-size:12px;">
+            <label>Выравнивание:
+              <select onchange="builderState.blocks[${idx}].align=this.value">
+                <option value="left" ${b.align === 'left' ? 'selected' : ''}>Слева</option>
+                <option value="center" ${b.align === 'center' ? 'selected' : ''}>По центру</option>
+                <option value="justify" ${b.align === 'justify' ? 'selected' : ''}>По ширине</option>
+              </select>
+            </label>
+            <label>Свой размер (px, 0 = общий):
+              <input type="number" value="${b.customSize || 0}" style="width:65px;" onchange="builderState.blocks[${idx}].customSize=Number(this.value)">
+            </label>
+          </div>
+          <textarea rows="4" oninput="builderState.blocks[${idx}].text=this.value">${esc(b.text)}</textarea>
+        `;
+      } else if (b.type === "heading" || b.type === "alert") {
+        body = `
+          <input type="text" value="${escAttr(b.text)}" oninput="builderState.blocks[${idx}].text=this.value" placeholder="Текст заголовка или предупреждения...">
+        `;
+      } else if (b.type === "box") {
+        body = `
+          <div style="display:flex; gap:10px; margin-bottom:6px; font-size:12px;">
+            <label>Цвет полосы: <input type="color" value="${b.borderColor || '#990011'}" onchange="builderState.blocks[${idx}].borderColor=this.value"></label>
+          </div>
+          <textarea rows="3" oninput="builderState.blocks[${idx}].text=this.value">${esc(b.text)}</textarea>
+        `;
+      } else if (b.type === "spoiler") {
+        body = `
+          <div style="display:flex; gap:8px; margin-bottom:6px;">
+            <input type="text" value="${escAttr(b.closedLabel)}" oninput="builderState.blocks[${idx}].closedLabel=this.value" placeholder="+ Открыть спойлер">
+            <input type="text" value="${escAttr(b.openLabel)}" oninput="builderState.blocks[${idx}].openLabel=this.value" placeholder="- Скрыть спойлер">
+          </div>
+          <textarea rows="3" oninput="builderState.blocks[${idx}].content=this.value" placeholder="Скрытый текст внутри спойлера...">${esc(b.content)}</textarea>
+        `;
+      } else if (b.type === "image") {
+        body = `
+          <div style="display:flex; gap:8px; margin-bottom:6px;">
+            <input type="text" value="${escAttr(b.url)}" oninput="builderState.blocks[${idx}].url=this.value" placeholder="Прямая ссылка на картинку (https://...)">
+            <select onchange="builderState.blocks[${idx}].align=this.value">
+              <option value="right" ${b.align !== 'center' ? 'selected' : ''}>Справа (как в SCP Wiki)</option>
+              <option value="center" ${b.align === 'center' ? 'selected' : ''}>По центру на всю ширину</option>
+            </select>
+          </div>
+          <input type="text" value="${escAttr(b.caption)}" oninput="builderState.blocks[${idx}].caption=this.value" placeholder="Подпись под фото (например: Фотография ПЛ-78 перед погружением)">
+        `;
+      } else if (b.type === "tabs") {
+        const tabItems = (b.tabs || []).map((t, tIdx) => `
+          <div style="border:1px solid #999; padding:8px; margin-bottom:8px; background:rgba(255,255,255,0.5);">
+            <div style="display:flex; gap:6px; margin-bottom:6px;">
+              <input type="text" value="${escAttr(t.label)}" oninput="builderState.blocks[${idx}].tabs[${tIdx}].label=this.value" placeholder="Название кнопки (напр. Оборудование)">
+              <input type="text" value="${escAttr(t.title)}" oninput="builderState.blocks[${idx}].tabs[${tIdx}].title=this.value" placeholder="Заголовок внутри вкладки">
+              <button class="btn btn-sm" style="color:red;" onclick="removeTabFromBlock(${idx}, ${tIdx})">Удалить вкладку</button>
+            </div>
+            <textarea rows="3" oninput="builderState.blocks[${idx}].tabs[${tIdx}].content=this.value" placeholder="Текст подстраницы...">${esc(t.content)}</textarea>
+          </div>
+        `).join("");
+
+        body = `
+          <div>${tabItems}</div>
+          <button class="btn btn-sm" onclick="addTabToBlock(${idx})">+ Добавить кнопку-подстраницу в этот блок</button>
+        `;
+      }
+
+      return `<div class="editable-block">${header}${body}</div>`;
+    }
+
+    window.applyThemePreset = function(preset) {
+      const presets = {
+        wiki: { bgColor: "#ffffff", textColor: "#1f1f1f" },
+        terminal: { bgColor: "#101318", textColor: "#e2e8f0" },
+        ocean: { bgColor: "#081826", textColor: "#dbeafe" },
+        crimson: { bgColor: "#1f0a0e", textColor: "#ffe4e6" },
+        oldpaper: { bgColor: "#f3eedf", textColor: "#262118" }
+      };
+      if (!presets[preset]) return;
+      builderState.page_style.bgColor = presets[preset].bgColor;
+      builderState.page_style.textColor = presets[preset].textColor;
+      renderBuilder();
+    };
+
+    window.updatePageStyle = function(key, val) {
+      builderState.page_style[key] = val;
+      renderBuilder();
+    };
+
+    window.addBlock = function(type) {
+      const templates = {
+        text: { type: "text", text: "", align: "left", customSize: 0 },
+        heading: { type: "heading", text: "Новый раздел" },
+        box: { type: "box", text: "Протокол наблюдения...", borderColor: "#990011" },
+        alert: { type: "alert", text: "ВНИМАНИЕ: ТРЕБУЕТСЯ ДОПУСК УРОВНЯ 4" },
+        spoiler: { type: "spoiler", closedLabel: "+ Открыть приложение", openLabel: "- Скрыть приложение", content: "" },
+        image: { type: "image", url: "", caption: "Рис. 1. Схема объекта", align: "right" },
+        tabs: {
+          type: "tabs",
+          tabs: [
+            { label: "Оборудование", title: "Оборудование сектора", content: "" },
+            { label: "Персонал", title: "Персонал сектора", content: "" }
+          ]
+        }
+      };
+      builderState.blocks.push(templates[type]);
+      renderBuilder();
+    };
+
+    window.moveBlock = function(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= builderState.blocks.length) return;
+      const arr = builderState.blocks;
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      renderBuilder();
+    };
+
+    window.removeBlock = function(idx) {
+      builderState.blocks.splice(idx, 1);
+      renderBuilder();
+    };
+
+    window.addTabToBlock = function(blockIdx) {
+      builderState.blocks[blockIdx].tabs.push({ label: "Новая кнопка", title: "Подстраница", content: "" });
+      renderBuilder();
+    };
+
+    window.removeTabFromBlock = function(blockIdx, tabIdx) {
+      builderState.blocks[blockIdx].tabs.splice(tabIdx, 1);
+      renderBuilder();
+    };
+
+    window.insertRedacted = function(idx) {
+      const b = builderState.blocks[idx];
+      if (typeof b.text === "string") b.text += " [ДАННЫЕ УДАЛЕНЫ] ";
+      else if (typeof b.content === "string") b.content += " [ДАННЫЕ УДАЛЕНЫ] ";
+      renderBuilder();
+    };
+
+    window.saveBuiltPage = async function() {
+      const record = {
+        code: builderState.code.trim() || "SCP-XXXX",
+        title: builderState.title.trim() || "Без названия",
+        map_name: builderState.map_name.trim() || "Общий сектор",
+        object_class: builderState.object_class.trim() || "Н/Д",
+        clearance: builderState.clearance.trim() || "Уровень 2",
+        page_style: builderState.page_style,
+        blocks: builderState.blocks,
+        author_name: currentProfile?.nickname || "Редактор"
+      };
+
+      if (useSupabase) {
+        if (builderState.id && !builderState.id.startsWith("demo-")) {
+          const { error } = await sb.from("articles").update(record).eq("id", builderState.id);
+          if (error) return alert("Ошибка сохранения: " + error.message);
+          await fetchArticles();
+          viewArticle(builderState.id);
+        } else {
+          const { data, error } = await sb.from("articles").insert(record).select().single();
+          if (error) return alert("Ошибка сохранения: " + error.message);
+          await fetchArticles();
+          viewArticle(data.id);
+        }
+      } else {
+        if (builderState.id) {
+          const i = articles.findIndex(a => a.id === builderState.id);
+          articles[i] = { ...articles[i], ...record };
+        } else {
+          builderState.id = "local-" + Date.now();
+          articles.unshift({ id: builderState.id, ...record });
+        }
+        localStorage.setItem("scp_wiki_demo_articles", JSON.stringify(articles));
+        renderSidebarList();
+        viewArticle(builderState.id);
+      }
+    };
+
+    window.deleteArticle = async function(id) {
+      if (!confirm("Удалить этот документ из базы?")) return;
+      if (useSupabase && !id.startsWith("demo-")) {
+        await sb.from("articles").delete().eq("id", id);
+        await fetchArticles();
+      } else {
+        articles = articles.filter(a => a.id !== id);
+        localStorage.setItem("scp_wiki_demo_articles", JSON.stringify(articles));
+      }
+      renderHome();
+    };
+
+    // ПАНЕЛЬ АДМИНА ДЛЯ ВЫДАЧИ ПРАВ РЕДАКТОРА
+    window.renderAdminPanel = async function() {
+      if (!isAdmin()) return;
+      activeArticleId = null;
+      builderState = null;
+      const paper = document.getElementById("paperCanvas");
+      paper.style = "";
+
+      if (!useSupabase) {
+        paper.innerHTML = `<p>Список зарегистрированных пользователей появится здесь после подключения Supabase.</p>`;
+        return;
+      }
+
+      const { data: users } = await sb.from("profiles").select("*");
+      const rows = (users || []).map(u => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border:1px solid #ccc; margin-bottom:8px; border-radius:4px;">
+          <div><b>${esc(u.nickname)}</b> <span style="color:#666; font-size:12px;">(${esc(u.email)})</span></div>
+          <select onchange="setUserRole('${u.id}', this.value)" style="padding:5px;">
+            <option value="reader" ${u.role === 'reader' ? 'selected' : ''}>Читатель (reader)</option>
+            <option value="editor" ${u.role === 'editor' ? 'selected' : ''}>Редактор (editor)</option>
+            <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Админ (admin)</option>
+          </select>
+        </div>
+      `).join("");
+
+      paper.innerHTML = `
+        <h1 class="page-main-title">Управление персоналом и редакторами</h1>
+        <p style="font-size:13px; color:#555;">Назначьте роль <b>Редактор</b> игрокам, которым разрешено создавать и редактировать страницы.</p>
+        ${rows}
+      `;
+    };
+
+    window.setUserRole = async function(userId, role) {
+      const { error } = await sb.from("profiles").update({ role }).eq("id", userId);
+      if (error) alert("Ошибка: " + error.message);
+      else alert("Роль обновлена!");
+    };
+
+    // АВТОРИЗАЦИЯ / РЕГИСТРАЦИЯ
+    window.openAuthModal = () => document.getElementById("authModal").classList.add("open");
+    window.closeAuthModal = () => document.getElementById("authModal").classList.remove("open");
+
+    window.switchAuthMode = function(e) {
+      e.preventDefault();
+      isSignUp = !isSignUp;
+      document.getElementById("authModalTitle").textContent = isSignUp ? "Регистрация сотрудника" : "Вход в систему Фонда";
+      document.getElementById("regNickWrap").style.display = isSignUp ? "block" : "none";
+      document.getElementById("authSubmitBtn").textContent = isSignUp ? "Зарегистрироваться" : "Войти";
+      document.getElementById("authToggleLink").textContent = isSignUp ? "Уже есть аккаунт? Войти" : "Нет аккаунта? Зарегистрироваться";
+      document.getElementById("authErr").textContent = "";
+    };
+
+    window.handleAuthSubmit = async function() {
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPass").value.trim();
+      const nickname = document.getElementById("authNick").value.trim() || email.split("@")[0];
+      const errEl = document.getElementById("authErr");
+      errEl.textContent = "";
+
+      if (!email || !password) {
+        errEl.textContent = "Заполните почту и пароль.";
+        return;
+      }
+
+      if (!useSupabase) {
+        currentProfile = { id: "demo", email, nickname, role: "admin" };
+        localStorage.setItem("scp_wiki_demo_user", JSON.stringify(currentProfile));
+        updateAuthUI();
+        closeAuthModal();
+        renderHome();
+        return;
+      }
+
+      if (isSignUp) {
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: { data: { nickname } }
+        });
+        if (error) {
+          errEl.textContent = error.message;
+          return;
+        }
+        if (data.user) await loadUserProfile(data.user);
+      } else {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          errEl.textContent = "Неверный логин или пароль.";
+          return;
+        }
+      }
+      closeAuthModal();
+    };
+
+    window.logout = async function() {
+      if (useSupabase) await sb.auth.signOut();
+      localStorage.removeItem("scp_wiki_demo_user");
+      currentUser = null;
+      currentProfile = null;
+      updateAuthUI();
+      renderHome();
+    };
+
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+    function escAttr(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    initApp();
   </script>
 </body>
 </html>
