@@ -4,66 +4,131 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Архив лора Банана</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Merriweather:wght@400;700&family=Rubik:wght@600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
+  <style id="baseSiteStyle">
     :root {
-      --accent: #e12d39;
-      --accent-hover: #f53d49;
-      --accent-glow: rgba(225, 45, 57, 0.28);
-      --accent-soft: rgba(225, 45, 57, 0.13);
-      --gold: #f5b027;
-      --gold-soft: rgba(245, 176, 39, 0.14);
+      --accent: #e63946;
+      --accent-hover: #ff4d5a;
+      --accent-glow: rgba(230, 57, 70, 0.34);
+      --accent-soft: rgba(230, 57, 70, 0.14);
+      --gold: #f5b82e;
+      --gold-soft: rgba(245, 184, 46, 0.15);
+      --cyan: #38bdf8;
       --green: #10b981;
-      --bg-app: #090b10;
-      --bg-surface: #11151e;
-      --bg-elevated: #181d29;
-      --bg-hover: #202636;
+      --bg-app: #07090e;
+      --bg-surface: rgba(15, 19, 28, 0.84);
+      --bg-solid: #0f131c;
+      --bg-elevated: #171d2b;
+      --bg-hover: #20283b;
       --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.15);
-      --text-main: #edf1f8;
-      --text-dim: #8b96ab;
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-main: #eef2fa;
+      --text-dim: #8c98b0;
       --sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --display: 'Rubik', 'Inter', sans-serif;
       --mono: 'JetBrains Mono', monospace;
       --serif: 'Merriweather', Georgia, serif;
-      --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
+      --radius-lg: 20px;
+      --radius-md: 13px;
+      --radius-sm: 9px;
     }
 
     * { box-sizing: border-box; }
-
     html { scroll-behavior: smooth; }
 
     body {
       margin: 0;
       background-color: var(--bg-app);
-      background-image:
-        radial-gradient(ellipse 75% 45% at 15% -5%, rgba(225, 45, 57, 0.11), transparent 60%),
-        radial-gradient(ellipse 60% 45% at 88% 0%, rgba(245, 176, 39, 0.07), transparent 55%);
-      background-attachment: fixed;
       color: var(--text-main);
       font-family: var(--sans);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: hidden;
     }
 
-    /* КАСТОМНЫЙ СКРОЛЛБАР */
+    /* ФОНОВЫЙ ДЕКОР САЙТА (СЕТКА + МЯГКОЕ СВЕЧЕНИЕ) */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 70% 45% at 12% 0%, rgba(230, 57, 70, 0.14), transparent 62%),
+        radial-gradient(ellipse 65% 45% at 88% 4%, rgba(245, 184, 46, 0.10), transparent 58%),
+        radial-gradient(ellipse 50% 40% at 50% 100%, rgba(56, 189, 248, 0.07), transparent 60%),
+        var(--bg-app);
+    }
+    .ambient-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: radial-gradient(circle at 50% 25%, rgba(0,0,0,0.9), transparent 85%);
+      -webkit-mask-image: radial-gradient(circle at 50% 25%, rgba(0,0,0,0.9), transparent 85%);
+    }
+
+    /* СЛОЙ КАСТОМНЫХ ОБОЕВ ДЛЯ СТАТЬИ */
+    .article-wallpaper-layer {
+      position: fixed;
+      inset: -20px;
+      z-index: -1;
+      pointer-events: none;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transition: opacity 0.35s ease, filter 0.25s ease;
+    }
+    .article-wallpaper-layer.active { opacity: 1; }
+    .article-wallpaper-dim {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: rgba(7, 9, 14, 0.55);
+      opacity: 0;
+      transition: opacity 0.35s ease, background 0.2s ease;
+    }
+    .article-wallpaper-dim.active { opacity: 1; }
+
+    /* ПОЛОСА ПРОГРЕССА ЧТЕНИЯ */
+    .read-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      z-index: 999;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      box-shadow: 0 0 12px var(--accent-glow);
+      transition: width 0.08s linear;
+      pointer-events: none;
+      display: none;
+    }
+    .read-progress.visible { display: block; }
+
+    /* СКРОЛЛБАР */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 99px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.22); }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.13); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.25); }
 
-    /* ВЕРХНЯЯ ШАПКА */
+    /* ШАПКА */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(11, 14, 21, 0.82);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: rgba(9, 12, 19, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border-bottom: 1px solid var(--border);
       padding: 12px 28px;
       display: flex;
@@ -76,8 +141,8 @@
       position: absolute;
       left: 0; right: 0; bottom: -1px;
       height: 1px;
-      background: linear-gradient(90deg, transparent 0%, var(--accent) 22%, rgba(245, 176, 39, 0.55) 55%, transparent 100%);
-      opacity: 0.75;
+      background: linear-gradient(90deg, transparent 0%, var(--accent) 25%, var(--gold) 60%, transparent 100%);
+      opacity: 0.7;
     }
 
     .brand {
@@ -86,34 +151,35 @@
       gap: 13px;
       cursor: pointer;
       user-select: none;
-      transition: opacity 0.15s;
     }
-    .brand:hover { opacity: 0.92; }
     .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, rgba(225,45,57,0.22), rgba(245,176,39,0.14));
-      border: 1px solid rgba(255,255,255,0.12);
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(230,57,70,0.24), rgba(245,184,46,0.18));
+      border: 1px solid rgba(255,255,255,0.14);
       display: grid;
       place-items: center;
-      box-shadow: 0 4px 18px rgba(225, 45, 57, 0.2);
+      box-shadow: 0 4px 20px rgba(230, 57, 70, 0.25);
       flex-shrink: 0;
+      transition: transform 0.2s ease;
     }
+    .brand:hover .brand-icon { transform: rotate(-6deg) scale(1.04); }
     .brand-icon svg { width: 26px; height: 26px; }
     .brand-name {
+      font-family: var(--display);
       font-weight: 800;
-      font-size: 16.5px;
+      font-size: 17.5px;
       letter-spacing: -0.2px;
-      background: linear-gradient(90deg, #ffffff 0%, #f5d69b 100%);
+      background: linear-gradient(90deg, #ffffff 0%, #ffe09e 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
     .brand-sub {
-      font-size: 10.5px;
+      font-size: 10px;
       color: var(--text-dim);
       font-family: var(--mono);
-      letter-spacing: 0.9px;
+      letter-spacing: 1px;
       margin-top: 1px;
     }
 
@@ -128,18 +194,18 @@
       display: flex;
       align-items: center;
       gap: 9px;
-      background: rgba(255,255,255,0.04);
+      background: rgba(255,255,255,0.045);
       border: 1px solid var(--border-strong);
-      padding: 5px 12px 5px 10px;
+      padding: 5px 12px 5px 7px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 500;
     }
     .user-avatar {
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), #f59e0b);
+      background: linear-gradient(135deg, var(--accent), var(--gold));
       color: #fff;
       font-size: 11px;
       font-weight: 800;
@@ -156,18 +222,18 @@
       text-transform: uppercase;
       letter-spacing: 0.4px;
     }
-    .role-reader { background: rgba(255,255,255,0.08); color: #cbd5e1; }
-    .role-editor { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
-    .role-admin { background: rgba(225, 45, 57, 0.2); color: #ff7a85; border: 1px solid rgba(225,45,57,0.38); }
+    .role-reader { background: rgba(255,255,255,0.09); color: #cbd5e1; }
+    .role-editor { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.34); }
+    .role-admin { background: rgba(230, 57, 70, 0.22); color: #ff808b; border: 1px solid rgba(230,57,70,0.42); }
 
-    /* КНОПКИ */
+    /* КНОПКИ ИНТЕРФЕЙСА */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 7px;
       padding: 8px 15px;
-      border-radius: 9px;
+      border-radius: 10px;
       border: 1px solid var(--border-strong);
       background: var(--bg-elevated);
       color: var(--text-main);
@@ -176,23 +242,33 @@
       font-weight: 600;
       cursor: pointer;
       transition: all 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
     }
     .btn:hover {
       background: var(--bg-hover);
-      border-color: rgba(255,255,255,0.22);
+      border-color: rgba(255,255,255,0.24);
       transform: translateY(-1px);
     }
     .btn:active { transform: translateY(0); }
     .btn-accent {
-      background: linear-gradient(135deg, var(--accent) 0%, #c81d2a 100%);
-      border-color: rgba(255,255,255,0.16);
+      background: linear-gradient(135deg, var(--accent) 0%, #c41c29 100%);
+      border-color: rgba(255,255,255,0.18);
       color: #fff;
-      box-shadow: 0 4px 16px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.2);
+      box-shadow: 0 4px 18px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.22);
     }
     .btn-accent:hover {
-      background: linear-gradient(135deg, var(--accent-hover) 0%, #db2230 100%);
-      box-shadow: 0 6px 22px rgba(225,45,57,0.4);
+      background: linear-gradient(135deg, var(--accent-hover) 0%, #d82332 100%);
+      box-shadow: 0 7px 24px rgba(230,57,70,0.44);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, rgba(245, 184, 46, 0.22), rgba(245, 158, 11, 0.12));
+      border-color: rgba(245, 184, 46, 0.42);
+      color: #ffd97d;
+    }
+    .btn-gold:hover {
+      background: linear-gradient(135deg, rgba(245, 184, 46, 0.32), rgba(245, 158, 11, 0.2));
+      border-color: var(--gold);
+      color: #fff;
     }
     .btn-ghost {
       background: transparent;
@@ -201,7 +277,7 @@
       box-shadow: none;
     }
     .btn-ghost:hover {
-      background: rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.07);
       color: #fff;
       transform: none;
     }
@@ -209,12 +285,12 @@
 
     /* ОСНОВНАЯ СЕТКА */
     .layout {
-      max-width: 1380px;
+      max-width: 1420px;
       width: 100%;
       margin: 0 auto;
-      padding: 28px 24px 70px;
+      padding: 26px 24px 80px;
       display: grid;
-      grid-template-columns: 276px 1fr;
+      grid-template-columns: 274px 1fr;
       gap: 28px;
       flex: 1;
       align-items: start;
@@ -224,8 +300,9 @@
     .sidebar {
       position: sticky;
       top: 84px;
-      background: rgba(17, 21, 30, 0.78);
-      backdrop-filter: blur(14px);
+      background: rgba(14, 18, 27, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 16px;
@@ -233,7 +310,7 @@
       flex-direction: column;
       gap: 18px;
       max-height: calc(100vh - 108px);
-      box-shadow: 0 16px 40px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.05);
+      box-shadow: 0 18px 46px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.05);
     }
     .side-section-head {
       display: flex;
@@ -254,7 +331,7 @@
       font-size: 10px;
       padding: 1px 7px;
       border-radius: 99px;
-      background: rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.07);
       color: var(--text-dim);
     }
     .side-nav { display: flex; flex-direction: column; gap: 4px; }
@@ -266,7 +343,7 @@
       border-radius: 10px;
       font-size: 13.5px;
       font-weight: 500;
-      color: #c5cedf;
+      color: #c5cfe0;
       cursor: pointer;
       transition: all 0.14s ease;
       text-decoration: none;
@@ -275,11 +352,11 @@
       text-overflow: ellipsis;
       border: 1px solid transparent;
     }
-    .side-item:hover { background: rgba(255,255,255,0.05); color: #fff; }
+    .side-item:hover { background: rgba(255,255,255,0.055); color: #fff; }
     .side-item.active {
       background: var(--accent-soft);
-      border-color: rgba(225, 45, 57, 0.28);
-      color: #ff7a85;
+      border-color: rgba(230, 57, 70, 0.3);
+      color: #ff808b;
       font-weight: 600;
     }
     .side-search-wrap { position: relative; margin-bottom: 10px; }
@@ -289,7 +366,7 @@
       top: 50%;
       transform: translateY(-50%);
       font-size: 12px;
-      opacity: 0.5;
+      opacity: 0.55;
       pointer-events: none;
     }
     .side-search {
@@ -297,7 +374,7 @@
       padding: 9px 12px 9px 32px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: rgba(9, 11, 16, 0.7);
+      background: rgba(7, 9, 14, 0.72);
       color: var(--text-main);
       font-family: inherit;
       font-size: 13px;
@@ -306,155 +383,367 @@
     }
     .side-search:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(225, 45, 57, 0.14);
+      box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.15);
     }
     .side-articles-scroll {
       overflow-y: auto;
-      max-height: 46vh;
+      max-height: 44vh;
       display: flex;
       flex-direction: column;
       gap: 2px;
       padding-right: 2px;
     }
 
-    /* ЛИСТ ДОКУМЕНТА */
+    /* ЛИСТ ДОКУМЕНТА И КОНТЕЙНЕРЫ */
     .document-shell { min-width: 0; }
     .paper {
-      background: rgba(17, 21, 30, 0.88);
+      background: rgba(15, 19, 28, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       color: var(--text-main);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 46px 56px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255,255,255,0.05);
+      padding: 44px 54px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.06);
       min-height: 72vh;
-      transition: background 0.2s, color 0.2s;
+      transition: background 0.2s, color 0.2s, border-radius 0.2s, box-shadow 0.2s;
       position: relative;
-      animation: fadeUp 0.2s ease-out;
+      animation: fadeUp 0.22s ease-out;
     }
+    .paper.with-scanlines::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.12) 0px,
+        rgba(0, 0, 0, 0.12) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 2;
+    }
+
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* КАСТОМНЫЙ ТЕГ АДМИНИСТРАТОРА */
-    .admin-tag-badge {
+    /* =====================================================================
+       СУПЕР-ГЛАВНАЯ СТРАНИЦА
+    ===================================================================== */
+    .home-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      animation: fadeUp 0.22s ease-out;
+    }
+
+    .mega-hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      padding: 36px 38px;
+      background:
+        radial-gradient(circle at 88% 20%, rgba(245, 184, 46, 0.2), transparent 46%),
+        radial-gradient(circle at 10% 85%, rgba(230, 57, 70, 0.22), transparent 52%),
+        linear-gradient(135deg, rgba(18, 23, 35, 0.94) 0%, rgba(11, 14, 22, 0.94) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .mega-hero::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--gold), var(--cyan), transparent);
+      opacity: 0.85;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .hero-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       padding: 5px 12px;
-      border-radius: 9px;
-      font-size: 12.5px;
-      font-weight: 600;
-      border: 1px solid color-mix(in srgb, var(--tag-c, #e12d39) 65%, transparent);
-      background: color-mix(in srgb, var(--tag-c, #e12d39) 16%, transparent);
-      color: #ffffff;
-      white-space: nowrap;
-      box-shadow: 0 2px 10px color-mix(in srgb, var(--tag-c, #e12d39) 18%, transparent);
+      border-radius: 999px;
+      background: rgba(245, 184, 46, 0.12);
+      border: 1px solid rgba(245, 184, 46, 0.34);
+      color: #ffd97d;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      margin-bottom: 14px;
     }
-    .admin-tag-badge.light-surface { color: var(--tag-c, #990011); }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      animation: pulseDot 2s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+    .mega-hero h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      line-height: 1.12;
+      background: linear-gradient(100deg, #ffffff 10%, #ffe6a8 65%, #ff8c95 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .mega-hero p {
+      margin: 12px 0 0 0;
+      color: #a6b2c9;
+      font-size: 15px;
+      line-height: 1.6;
+      max-width: 600px;
+    }
+    .hero-cta-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+    .hero-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(110px, 1fr));
+      gap: 12px;
+      margin-top: 26px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .stat-tile {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 13px;
+      padding: 13px 16px;
+    }
+    .stat-num {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .stat-lbl {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
 
-    /* ГЛАВНАЯ СТРАНИЦА */
-    .home-hero {
+    /* ТОП СТАТЕЙ */
+    .section-block-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .section-block-title h2 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .featured-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .featured-card {
       position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      padding: 18px 20px;
+      background: linear-gradient(145deg, rgba(245, 184, 46, 0.11), rgba(17, 21, 32, 0.92));
+      border: 1px solid rgba(245, 184, 46, 0.28);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .featured-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold);
+      box-shadow: 0 14px 34px rgba(245, 184, 46, 0.16);
+    }
+
+    /* ПАНЕЛЬ КАТАЛОГА (ФИЛЬТРЫ + СОРТИРОВКА + ВИД) */
+    .catalog-panel {
+      background: rgba(15, 19, 28, 0.82);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
       padding: 26px 28px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, rgba(225, 45, 57, 0.11) 0%, rgba(245, 176, 39, 0.06) 55%, rgba(255,255,255,0.02) 100%);
-      border: 1px solid rgba(255,255,255,0.09);
-      margin-bottom: 24px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.34);
+    }
+    .catalog-controls {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 16px;
-    }
-    .home-hero-kicker {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: #f5c35b;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      margin-bottom: 6px;
-    }
-    .home-hero h1 {
-      margin: 0;
-      font-size: 30px;
-      font-weight: 800;
-      letter-spacing: -0.6px;
-    }
-    .home-hero-sub {
-      color: var(--text-dim);
-      font-size: 14px;
-      margin-top: 6px;
-    }
-
-    /* ФИЛЬТР ТЕГОВ НА ГЛАВНОЙ */
-    .tag-filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      gap: 12px;
       margin-bottom: 18px;
     }
+    .tag-filter-bar { display: flex; flex-wrap: wrap; gap: 8px; }
     .tag-filter-chip {
       padding: 6px 13px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: rgba(255,255,255,0.03);
+      background: rgba(255,255,255,0.035);
       color: var(--text-dim);
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.14s ease;
     }
-    .tag-filter-chip:hover { color: #fff; border-color: rgba(255,255,255,0.22); background: rgba(255,255,255,0.06); }
+    .tag-filter-chip:hover { color: #fff; border-color: rgba(255,255,255,0.22); }
     .tag-filter-chip.active {
       background: var(--accent-soft);
       border-color: var(--accent);
       color: #fff;
-      box-shadow: 0 2px 12px rgba(225,45,57,0.22);
+      box-shadow: 0 2px 12px rgba(230,57,70,0.25);
+    }
+    .view-toggle {
+      display: inline-flex;
+      background: rgba(7, 9, 14, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .view-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .view-toggle button.active {
+      background: var(--bg-elevated);
+      color: #fff;
     }
 
-    /* СПИСОК СТАТЕЙ НА ГЛАВНОЙ */
-    .home-list { display: flex; flex-direction: column; gap: 10px; }
+    /* КАРТОЧКИ СТАТЕЙ (GRID) */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .lore-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      background: rgba(22, 28, 41, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      min-height: 195px;
+    }
+    .lore-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(230, 57, 70, 0.5);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+      background: rgba(26, 33, 49, 0.82);
+    }
+    .lore-card-banner {
+      height: 54px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .lore-card-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10,13,20,0.18), rgba(18,23,34,0.88));
+    }
+    .lore-card-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 10px;
+    }
+    .lore-card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #f6f8fd;
+      line-height: 1.3;
+    }
+    .lore-card-excerpt {
+      font-size: 13px;
+      color: #96a2b9;
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      flex: 1;
+    }
+    .lore-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* СПИСОК СТАТЕЙ (LIST) */
+    .home-list { display: flex; flex-direction: column; gap: 9px; }
     .home-link-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 16px 20px;
+      padding: 15px 19px;
       border-radius: 13px;
       background: rgba(255,255,255,0.025);
-      border: 1px solid rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.065);
       cursor: pointer;
-      transition: all 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+      transition: all 0.16s ease;
       gap: 16px;
       flex-wrap: wrap;
     }
     .home-link-row:hover {
-      background: rgba(255,255,255,0.05);
-      border-color: rgba(225, 45, 57, 0.42);
+      background: rgba(255,255,255,0.055);
+      border-color: rgba(230, 57, 70, 0.45);
       transform: translateX(4px);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
     }
-    .home-row-left {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 0;
-    }
-    .home-link-title {
-      font-size: 16.5px;
-      font-weight: 650;
-      color: #f4f7fc;
-      transition: color 0.15s;
-    }
-    .home-link-row:hover .home-link-title { color: #ffffff; }
+    .home-row-left { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .home-link-title { font-size: 16px; font-weight: 650; color: #f4f7fc; }
     .home-link-sub { font-family: var(--mono); font-size: 11.5px; color: var(--text-dim); }
-    .home-row-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
+    .home-row-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
     .home-star-pill {
       display: inline-flex;
       align-items: center;
@@ -464,17 +753,27 @@
       font-weight: 700;
       color: var(--gold);
       background: var(--gold-soft);
-      border: 1px solid rgba(245, 176, 39, 0.32);
+      border: 1px solid rgba(245, 184, 46, 0.34);
       padding: 4px 10px;
       border-radius: 999px;
     }
-    .home-arrow {
-      color: var(--text-dim);
-      font-size: 14px;
-      opacity: 0.45;
-      transition: transform 0.15s, opacity 0.15s;
+
+    /* ТЕГ АДМИНА */
+    .admin-tag-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid color-mix(in srgb, var(--tag-c, #e63946) 65%, transparent);
+      background: color-mix(in srgb, var(--tag-c, #e63946) 17%, transparent);
+      color: #ffffff;
+      white-space: nowrap;
+      box-shadow: 0 2px 12px color-mix(in srgb, var(--tag-c, #e63946) 20%, transparent);
     }
-    .home-link-row:hover .home-arrow { transform: translateX(3px); opacity: 1; color: #ff7a85; }
+    .admin-tag-badge.light-surface { color: var(--tag-c, #990011); }
 
     /* БЫСТРАЯ ПАНЕЛЬ НАД СТАТЬЕЙ */
     .article-action-bar {
@@ -485,10 +784,10 @@
       gap: 10px;
       margin-bottom: 16px;
       padding: 11px 16px;
-      background: rgba(17, 21, 30, 0.85);
-      backdrop-filter: blur(12px);
+      background: rgba(14, 18, 27, 0.86);
+      backdrop-filter: blur(16px);
       border: 1px solid var(--border);
-      border-radius: 13px;
+      border-radius: 14px;
     }
     .admin-quick-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .compact-select {
@@ -504,65 +803,15 @@
     }
     .compact-select:focus { border-color: var(--accent); }
 
-    /* БЛОК ЗВЁЗДОЧЕК */
-    .rating-box {
-      margin-top: 36px;
-      padding: 22px 26px;
-      border-radius: 14px;
-      border: 1px solid rgba(128,128,128,0.22);
-      background: rgba(128,128,128,0.06);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-    .rating-left { display: flex; flex-direction: column; gap: 4px; }
-    .rating-title { font-weight: 700; font-size: 15.5px; }
-    .rating-stats { font-family: var(--mono); font-size: 12px; opacity: 0.72; }
-    .stars-wrap { display: flex; align-items: center; gap: 4px; justify-content: flex-end; }
-    .star-btn {
-      background: transparent;
-      border: none;
-      padding: 2px;
-      font-size: 29px;
-      line-height: 1;
-      cursor: pointer;
-      color: rgba(148, 163, 184, 0.32);
-      transition: transform 0.14s ease, color 0.14s ease;
-    }
-    .star-btn.filled { color: var(--gold); text-shadow: 0 0 14px rgba(245, 176, 39, 0.42); }
-    .star-btn.interactive:hover { transform: scale(1.2); }
-    .rating-hint { font-size: 12px; opacity: 0.76; margin-top: 5px; }
-
-    /* ПАНЕЛЬ ИНСТРУМЕНТОВ РЕДАКТОРА */
-    .editor-dock {
-      position: sticky;
-      top: 74px;
-      z-index: 90;
-      background: rgba(17, 21, 30, 0.94);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--border-strong);
-      border-radius: 13px;
-      padding: 10px 14px;
-      margin-bottom: 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      box-shadow: 0 12px 34px rgba(0,0,0,0.45);
-    }
-    .dock-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .dock-divider { width: 1px; height: 20px; background: rgba(255,255,255,0.12); margin: 0 4px; }
-
-    /* ПОВЕРХНОСТЬ РЕДАКТИРОВАНИЯ НА ЛИСТЕ */
+    /* =====================================================================
+       КОНТЕНТ СТАТЬИ, КАСТОМНЫЕ КНОПКИ И ЗАПАРОЛЕННЫЕ БЛОКИ
+    ===================================================================== */
     .doc-tag-input {
       background: transparent;
       border: none;
       outline: none;
       color: inherit;
-      opacity: 0.65;
+      opacity: 0.68;
       font-family: var(--mono);
       font-size: 12px;
       width: 100%;
@@ -572,10 +821,10 @@
     .doc-title-input {
       background: transparent;
       border: none;
-      border-bottom: 1px solid rgba(128,128,128,0.22);
+      border-bottom: 1px solid rgba(128,128,128,0.25);
       outline: none;
       color: inherit;
-      font-family: inherit;
+      font-family: var(--display);
       font-size: 36px;
       font-weight: 800;
       width: 100%;
@@ -584,6 +833,7 @@
       letter-spacing: -0.6px;
     }
     .doc-title-input:focus { border-bottom-color: var(--accent); }
+
     .doc-head-row {
       display: flex;
       justify-content: space-between;
@@ -592,23 +842,34 @@
       flex-wrap: wrap;
       padding-bottom: 16px;
       margin-bottom: 26px;
-      border-bottom: 1px solid rgba(128,128,128,0.22);
+      border-bottom: 1px solid rgba(128,128,128,0.24);
     }
     .doc-title-view {
+      font-family: var(--display);
       font-size: 36px;
       font-weight: 800;
       margin: 0;
       letter-spacing: -0.6px;
-      line-height: 1.2;
+      line-height: 1.18;
     }
-    .doc-tag-view { font-family: var(--mono); font-size: 12px; opacity: 0.65; margin-bottom: 8px; }
+    .doc-meta-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      opacity: 0.68;
+      margin-bottom: 8px;
+    }
 
-    /* ОСНОВНОЙ ТЕКСТ (WYSIWYG) */
     .wysiwyg {
-      line-height: 1.78;
+      line-height: 1.8;
       outline: none;
-      min-height: 150px;
+      min-height: 160px;
       word-break: break-word;
+      position: relative;
+      z-index: 3;
     }
     .wysiwyg[contenteditable="true"]:empty::before {
       content: attr(data-placeholder);
@@ -616,7 +877,7 @@
       pointer-events: none;
     }
     .wysiwyg p { margin: 0 0 12px 0; }
-    .wysiwyg hr { border: none; border-top: 1px solid rgba(128,128,128,0.3); margin: 26px 0; }
+    .wysiwyg hr { border: none; border-top: 1px solid rgba(128,128,128,0.32); margin: 26px 0; }
 
     .scp-redacted {
       background: #050608;
@@ -626,10 +887,10 @@
       transition: color 0.2s;
       cursor: help;
     }
-    .scp-redacted:hover, .editing-mode .scp-redacted { color: #ff7a85; }
+    .scp-redacted:hover, .editing-mode .scp-redacted { color: #ff808b; }
 
     .scp-callout {
-      border-left: 4px solid var(--accent);
+      border-left: 4px solid var(--article-accent, var(--accent));
       background: rgba(128, 128, 128, 0.1);
       padding: 15px 20px;
       border-radius: 0 12px 12px 0;
@@ -637,7 +898,7 @@
     }
 
     .scp-spoiler {
-      border: 1px solid rgba(128,128,128,0.28);
+      border: 1px solid rgba(128,128,128,0.3);
       border-radius: 12px;
       margin: 18px 0;
       overflow: hidden;
@@ -654,7 +915,7 @@
       background: rgba(128,128,128,0.08);
       transition: background 0.14s;
     }
-    .scp-spoiler-head:hover { background: rgba(225, 45, 57, 0.13); }
+    .scp-spoiler-head:hover { background: rgba(230, 57, 70, 0.14); }
     .scp-spoiler-body {
       padding: 16px 20px;
       border-top: 1px solid rgba(128,128,128,0.2);
@@ -666,20 +927,173 @@
     .scp-figure { margin: 22px auto; text-align: center; max-width: 100%; }
     .scp-figure img {
       max-width: 100%;
-      max-height: 500px;
-      border-radius: 12px;
-      border: 1px solid rgba(128,128,128,0.25);
+      max-height: 520px;
+      border-radius: 13px;
+      border: 1px solid rgba(128,128,128,0.26);
       display: block;
       margin: 0 auto;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.34);
     }
-    .scp-figure figcaption { font-size: 12px; opacity: 0.7; margin-top: 9px; font-family: var(--mono); }
+    .scp-figure figcaption { font-size: 12px; opacity: 0.72; margin-top: 9px; font-family: var(--mono); }
+
+    /* КАСТОМНЫЕ ИНТЕРАКТИВНЫЕ КНОПКИ ВНУТРИ СТАТЬИ */
+    .btn-inline-wrap {
+      display: inline-block;
+      margin: 6px 6px 6px 0;
+      vertical-align: middle;
+    }
+    .custom-lore-btn {
+      --btn-c: #e63946;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--sans);
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+      text-decoration: none;
+      line-height: 1.2;
+      user-select: none;
+    }
+    .custom-lore-btn.cb-sm { padding: 7px 13px; font-size: 12.5px; }
+    .custom-lore-btn.cb-md { padding: 10px 20px; font-size: 14px; }
+    .custom-lore-btn.cb-lg { padding: 14px 26px; font-size: 16px; border-radius: 12px; }
+
+    .custom-lore-btn.cb-solid {
+      background: var(--btn-c);
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.2);
+      box-shadow: 0 6px 20px color-mix(in srgb, var(--btn-c) 40%, transparent);
+    }
+    .custom-lore-btn.cb-solid:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.12);
+      box-shadow: 0 10px 26px color-mix(in srgb, var(--btn-c) 55%, transparent);
+    }
+    .custom-lore-btn.cb-outline {
+      background: transparent;
+      color: var(--btn-c);
+      border: 2px solid var(--btn-c);
+    }
+    .custom-lore-btn.cb-outline:hover {
+      background: var(--btn-c);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+    .custom-lore-btn.cb-terminal {
+      font-family: var(--mono);
+      background: rgba(5, 8, 12, 0.85);
+      color: var(--btn-c);
+      border: 1px solid var(--btn-c);
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      box-shadow: inset 0 0 12px color-mix(in srgb, var(--btn-c) 18%, transparent);
+    }
+    .custom-lore-btn.cb-terminal:hover {
+      background: var(--btn-c);
+      color: #07090e;
+      box-shadow: 0 0 18px color-mix(in srgb, var(--btn-c) 55%, transparent);
+    }
+    .custom-lore-btn.cb-glass {
+      background: color-mix(in srgb, var(--btn-c) 18%, rgba(255,255,255,0.06));
+      backdrop-filter: blur(10px);
+      color: #ffffff;
+      border: 1px solid color-mix(in srgb, var(--btn-c) 55%, rgba(255,255,255,0.2));
+    }
+    .custom-lore-btn.cb-glass:hover {
+      background: color-mix(in srgb, var(--btn-c) 34%, rgba(255,255,255,0.08));
+      transform: translateY(-2px);
+    }
+    .custom-lore-btn.cb-danger {
+      background: linear-gradient(135deg, var(--btn-c), #7f1d1d);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      animation: dangerPulse 2.2s infinite;
+    }
+    @keyframes dangerPulse {
+      0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--btn-c) 55%, transparent); }
+      50% { box-shadow: 0 0 22px 4px color-mix(in srgb, var(--btn-c) 45%, transparent); }
+    }
+    .editing-mode .custom-lore-btn {
+      outline: 2px dashed rgba(255,255,255,0.35);
+      outline-offset: 2px;
+    }
+
+    /* СЕКРЕТНЫЙ БЛОК С ПАРОЛЕМ */
+    .scp-lock-box {
+      margin: 20px 0;
+      border-radius: 14px;
+      border: 1px solid rgba(245, 184, 46, 0.38);
+      background: rgba(10, 13, 20, 0.55);
+      overflow: hidden;
+    }
+    .scp-lock-head {
+      padding: 12px 18px;
+      background: linear-gradient(90deg, rgba(245, 184, 46, 0.14), rgba(230, 57, 70, 0.08));
+      border-bottom: 1px solid rgba(245, 184, 46, 0.24);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .scp-lock-pass-badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(245, 184, 46, 0.18);
+      color: #ffd97d;
+    }
+    .scp-lock-box:not(.unlocked) .scp-lock-body { display: none; }
+    .editing-mode .scp-lock-box .scp-lock-body { display: block !important; }
+    .view-mode .scp-lock-pass-badge { display: none; }
+    .scp-lock-body {
+      padding: 18px 20px;
+      animation: fadeUp 0.2s ease;
+    }
+    .scp-lock-gate {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .scp-lock-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .scp-lock-input {
+      flex: 1;
+      min-width: 180px;
+      padding: 9px 13px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(7, 9, 14, 0.85);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 13px;
+      outline: none;
+    }
+    .scp-lock-input:focus { border-color: var(--gold); }
+    .scp-lock-box.shake { animation: shakeX 0.35s ease; }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
 
     /* ПОДСТАТЬИ */
     .subpages-section {
       margin-top: 38px;
       padding-top: 26px;
       border-top: 1px solid rgba(128,128,128,0.24);
+      position: relative;
+      z-index: 3;
     }
     .subpages-label {
       font-family: var(--mono);
@@ -695,7 +1109,7 @@
       padding: 10px 18px;
       border-radius: 11px;
       border: 1px solid rgba(128,128,128,0.34);
-      background: rgba(128,128,128,0.08);
+      background: rgba(128,128,128,0.09);
       color: inherit;
       font-family: inherit;
       font-size: 14px;
@@ -707,15 +1121,15 @@
       gap: 8px;
     }
     .sub-pill:hover {
-      border-color: var(--accent);
-      background: rgba(225, 45, 57, 0.13);
+      border-color: var(--article-accent, var(--accent));
+      background: color-mix(in srgb, var(--article-accent, var(--accent)) 16%, transparent);
       transform: translateY(-2px);
     }
     .sub-pill.active {
-      background: linear-gradient(135deg, var(--accent), #c81d2a);
+      background: var(--article-accent, var(--accent));
       border-color: transparent;
       color: #fff;
-      box-shadow: 0 6px 20px var(--accent-glow);
+      box-shadow: 0 6px 20px color-mix(in srgb, var(--article-accent, var(--accent)) 40%, transparent);
     }
     .sub-pill-add { border-style: dashed; border-color: var(--accent); color: var(--accent); background: transparent; }
 
@@ -723,8 +1137,8 @@
       margin-top: 18px;
       border-radius: 14px;
       border: 1px solid rgba(128,128,128,0.26);
-      border-left: 4px solid var(--accent);
-      background: rgba(128,128,128,0.06);
+      border-left: 4px solid var(--article-accent, var(--accent));
+      background: rgba(128,128,128,0.07);
       padding: 26px 30px;
       animation: slideDown 0.18s ease;
     }
@@ -754,6 +1168,144 @@
       min-width: 180px;
     }
 
+    /* ОЦЕНКИ ЗВЁЗДОЧКАМИ */
+    .rating-box {
+      margin-top: 36px;
+      padding: 22px 26px;
+      border-radius: 14px;
+      border: 1px solid rgba(128,128,128,0.24);
+      background: rgba(128,128,128,0.07);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      position: relative;
+      z-index: 3;
+    }
+    .rating-left { display: flex; flex-direction: column; gap: 4px; }
+    .rating-title { font-weight: 700; font-size: 15.5px; }
+    .rating-stats { font-family: var(--mono); font-size: 12px; opacity: 0.74; }
+    .stars-wrap { display: flex; align-items: center; gap: 4px; justify-content: flex-end; }
+    .star-btn {
+      background: transparent;
+      border: none;
+      padding: 2px;
+      font-size: 29px;
+      line-height: 1;
+      cursor: pointer;
+      color: rgba(148, 163, 184, 0.32);
+      transition: transform 0.14s ease, color 0.14s ease;
+    }
+    .star-btn.filled { color: var(--gold); text-shadow: 0 0 14px rgba(245, 184, 46, 0.45); }
+    .star-btn.interactive:hover { transform: scale(1.2); }
+    .rating-hint { font-size: 12px; opacity: 0.76; margin-top: 5px; }
+
+    /* =====================================================================
+       РЕДАКТОР + CSS И ОБОИ СТУДИЯ
+    ===================================================================== */
+    .editor-dock {
+      position: sticky;
+      top: 74px;
+      z-index: 90;
+      background: rgba(14, 18, 27, 0.94);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 14px 38px rgba(0,0,0,0.48);
+    }
+    .dock-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .dock-divider { width: 1px; height: 20px; background: rgba(255,255,255,0.12); margin: 0 4px; }
+
+    .studio-panel {
+      display: none;
+      background: rgba(14, 18, 27, 0.95);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      color: var(--text-main);
+      box-shadow: 0 18px 46px rgba(0,0,0,0.45);
+    }
+    .studio-panel.open { display: block; animation: slideDown 0.18s ease; }
+
+    .studio-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.09);
+      padding-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .studio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+    .studio-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+    .studio-field input[type="text"],
+    .studio-field select,
+    .studio-field textarea {
+      background: var(--bg-app);
+      color: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    .studio-field textarea {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      min-height: 150px;
+      resize: vertical;
+    }
+    .studio-field input:focus, .studio-field textarea:focus { border-color: var(--accent); }
+
+    .wallpaper-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .wp-chip {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255,255,255,0.04);
+      color: #dbe3f3;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+    .wp-chip:hover { border-color: var(--gold); color: #fff; background: rgba(245,184,46,0.12); }
+
+    .theme-dots-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .theme-dot {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.3);
+      cursor: pointer; transition: transform 0.14s, border-color 0.14s;
+    }
+    .theme-dot:hover { transform: scale(1.16); border-color: #fff; }
+
     /* ВСПЛЫВАЮЩАЯ ПАНЕЛЬ ПРИ ВЫДЕЛЕНИИ ТЕКСТА */
     .floating-toolbar {
       position: fixed;
@@ -763,10 +1315,10 @@
       gap: 2px;
       padding: 6px 8px;
       border-radius: 12px;
-      background: rgba(15, 19, 28, 0.96);
+      background: rgba(13, 17, 26, 0.97);
       backdrop-filter: blur(14px);
-      border: 1px solid rgba(255,255,255,0.16);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62);
       transform: translate(-50%, -100%);
       animation: popIn 0.12s ease-out;
     }
@@ -790,7 +1342,6 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.12s;
     }
     .ft-btn:hover { background: rgba(255,255,255,0.13); color: #fff; }
     .ft-size-readout {
@@ -819,31 +1370,6 @@
     .ft-color-wrap:hover { background: rgba(255,255,255,0.13); }
     .ft-color-wrap input[type="color"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
 
-    /* ПАНЕЛЬ НАСТРОЙКИ СТИЛЯ */
-    .style-popover {
-      display: none;
-      background: rgba(20, 25, 36, 0.94);
-      border: 1px solid var(--border-strong);
-      border-radius: 13px;
-      padding: 16px 18px;
-      margin-bottom: 18px;
-      color: var(--text-main);
-    }
-    .style-popover.open { display: block; animation: slideDown 0.15s ease; }
-    .style-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
-    .theme-dot {
-      width: 28px; height: 28px; border-radius: 50%;
-      border: 2px solid rgba(255,255,255,0.28);
-      cursor: pointer; transition: transform 0.14s, border-color 0.14s;
-    }
-    .theme-dot:hover { transform: scale(1.16); border-color: #fff; }
-    .style-field { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #b8c1d1; }
-    .style-field select {
-      background: var(--bg-app); color: #fff;
-      border: 1px solid var(--border-strong);
-      border-radius: 7px; padding: 6px 9px; font-size: 12px;
-    }
-
     /* АДМИН-ВКЛАДКИ */
     .admin-tabs {
       display: flex;
@@ -868,29 +1394,30 @@
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(5, 7, 11, 0.76);
-      backdrop-filter: blur(6px);
+      background: rgba(5, 7, 11, 0.78);
+      backdrop-filter: blur(7px);
       display: none;
       place-items: center;
       z-index: 2000;
       padding: 16px;
+      overflow-y: auto;
     }
     .modal-bg.open { display: grid; }
     .modal-card {
-      background: var(--bg-surface);
+      background: var(--bg-solid);
       border: 1px solid var(--border-strong);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 28px;
       width: 100%;
-      max-width: 420px;
+      max-width: 460px;
       color: var(--text-main);
-      box-shadow: 0 28px 70px rgba(0,0,0,0.6);
+      box-shadow: 0 28px 70px rgba(0,0,0,0.65);
       animation: fadeUp 0.16s ease-out;
     }
-    .modal-card h3 { margin: 0 0 18px 0; font-size: 19px; font-weight: 700; }
+    .modal-card h3 { margin: 0 0 18px 0; font-family: var(--display); font-size: 20px; font-weight: 700; }
     .input-field {
       width: 100%;
-      padding: 11px 13px;
+      padding: 10px 13px;
       border-radius: 10px;
       border: 1px solid var(--border-strong);
       background: var(--bg-app);
@@ -899,15 +1426,26 @@
       font-size: 14px;
       margin: 6px 0 14px 0;
       outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .input-field:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(225, 45, 57, 0.15);
-    }
+    .input-field:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(230,57,70,0.16); }
     .field-label { font-size: 12px; color: var(--text-dim); font-weight: 500; }
 
-    /* ВСПЛЫВАЮЩИЕ УВЕДОМЛЕНИЯ (TOASTS) */
+    /* ТЕРМИНАЛЬНОЕ ОКНО ДЛЯ КАСТОМНОЙ КНОПКИ */
+    .lore-popup-card {
+      border-top: 3px solid var(--accent);
+      background: linear-gradient(180deg, #121724 0%, #0b0e16 100%);
+    }
+    .lore-popup-body {
+      white-space: pre-wrap;
+      line-height: 1.7;
+      color: #d7e0f2;
+      font-size: 14.5px;
+      margin-bottom: 20px;
+      max-height: 55vh;
+      overflow-y: auto;
+    }
+
+    /* УВЕДОМЛЕНИЯ (TOASTS) */
     .toast-stack {
       position: fixed;
       right: 22px;
@@ -920,7 +1458,7 @@
     }
     .toast {
       pointer-events: auto;
-      background: rgba(20, 25, 36, 0.96);
+      background: rgba(16, 21, 32, 0.96);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border-strong);
       border-left: 4px solid var(--accent);
@@ -929,7 +1467,7 @@
       border-radius: 11px;
       font-size: 13.5px;
       font-weight: 500;
-      box-shadow: 0 14px 36px rgba(0,0,0,0.5);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.52);
       animation: toastIn 0.22s ease-out;
       max-width: 340px;
     }
@@ -940,32 +1478,41 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 900px) {
       .topbar { padding: 12px 16px; }
       .layout { grid-template-columns: 1fr; padding: 16px; gap: 18px; }
       .sidebar { position: static; max-height: none; }
       .paper { padding: 26px 20px; }
+      .mega-hero { padding: 26px 20px; }
+      .mega-hero h1 { font-size: 28px; }
+      .hero-stats-grid { grid-template-columns: repeat(2, 1fr); }
       .doc-title-input, .doc-title-view { font-size: 26px; }
-      .home-hero h1 { font-size: 24px; }
     }
   </style>
+  <!-- ДИНАМИЧЕСКИЙ CSS ТЕКУЩЕЙ СТАТЬИ -->
+  <style id="customArticleStyleTag"></style>
 </head>
 <body>
+  <div class="ambient-bg"></div>
+  <div class="ambient-grid"></div>
+  <div class="article-wallpaper-layer" id="articleWallpaperLayer"></div>
+  <div class="article-wallpaper-dim" id="articleWallpaperDim"></div>
+  <div class="read-progress" id="readProgress"></div>
 
-  <!-- ВЕРХНЯЯ ШАПКА -->
+  <!-- ШАПКА -->
   <header class="topbar">
     <div class="brand" onclick="renderHome()">
       <div class="brand-icon">
         <svg viewBox="0 0 100 100" fill="none" stroke="#ffffff" stroke-width="5.5">
-          <circle cx="50" cy="50" r="36" stroke-opacity="0.9" />
+          <circle cx="50" cy="50" r="36" stroke-opacity="0.92" />
           <circle cx="50" cy="50" r="22" stroke-dasharray="32 14" stroke-opacity="0.75" />
           <path d="M50 8 L50 24 M14 71 L28 63 M86 71 L72 63" stroke-width="6.5"/>
-          <polygon points="50,33 36,58 64,58" fill="none" stroke="#f5b027" stroke-width="5"/>
+          <polygon points="50,33 36,58 64,58" fill="none" stroke="#f5b82e" stroke-width="5"/>
         </svg>
       </div>
       <div>
         <div class="brand-name">Архив лора Банана</div>
-        <div class="brand-sub">БАЗА ДАННЫХ И ДОКУМЕНТАЦИЯ</div>
+        <div class="brand-sub">БАЗА ДАННЫХ • ДОСЬЕ • КАРТЫ</div>
       </div>
     </div>
     <div class="top-actions" id="topAuthArea"></div>
@@ -980,19 +1527,20 @@
         </div>
         <div class="side-nav">
           <div class="side-item" id="navHome" onclick="renderHome()">🏠 Главная страница</div>
-          <div class="side-item" id="navCreate" style="display:none; color:#ff7a85; font-weight:600;" onclick="openEditor()">➕ Новая статья</div>
+          <div class="side-item" onclick="openRandomArticle()">🎲 Случайная статья</div>
+          <div class="side-item" id="navCreate" style="display:none; color:#ff808b; font-weight:600;" onclick="openEditor()">➕ Новая статья</div>
           <div class="side-item" id="navAdmin" style="display:none;" onclick="renderAdminPanel('users')">👑 Админ-панель и теги</div>
         </div>
       </div>
 
       <div style="flex:1; display:flex; flex-direction:column; min-height:0;">
         <div class="side-section-head">
-          <span class="side-section-title">Статьи и данные</span>
+          <span class="side-section-title">Архив файлов</span>
           <span class="side-count" id="sideArticlesCount">0</span>
         </div>
         <div class="side-search-wrap">
           <span class="side-search-icon">🔍</span>
-          <input type="text" class="side-search" id="searchInput" placeholder="Поиск по архиву..." oninput="renderSidebar()">
+          <input type="text" class="side-search" id="searchInput" placeholder="Поиск..." oninput="renderSidebar()">
         </div>
         <div class="side-articles-scroll" id="sidebarArticles"></div>
       </div>
@@ -1015,7 +1563,7 @@
     <label class="ft-color-wrap" title="Цвет текста" onmousedown="saveSelection()">
       A
       <span style="position:absolute; bottom:4px; left:6px; right:6px; height:2px; background:var(--accent);"></span>
-      <input type="color" id="ftTextColor" value="#ff4757" oninput="applySavedColor('foreColor', this.value)">
+      <input type="color" id="ftTextColor" value="#ff4d5a" oninput="applySavedColor('foreColor', this.value)">
     </label>
     <label class="ft-color-wrap" title="Цвет выделения" onmousedown="saveSelection()">
       🖍
@@ -1029,10 +1577,10 @@
     <button class="ft-btn" title="Зацензурить выделенное" onclick="wrapRedacted()">█</button>
   </div>
 
-  <!-- КОНТЕЙНЕР УВЕДОМЛЕНИЙ -->
+  <!-- УВЕДОМЛЕНИЯ -->
   <div class="toast-stack" id="toastStack"></div>
 
-  <!-- МОДАЛКА ВХОДА / РЕГИСТРАЦИИ -->
+  <!-- МОДАЛКА АВТОРИЗАЦИИ -->
   <div class="modal-bg" id="authModal">
     <div class="modal-card">
       <h3 id="authTitle">Вход в аккаунт</h3>
@@ -1044,26 +1592,97 @@
       <input type="email" class="input-field" id="authEmail" placeholder="name@example.com">
       <div class="field-label">Пароль (от 6 символов)</div>
       <input type="password" class="input-field" id="authPass" placeholder="••••••">
-      <div id="authErr" style="color:#ff7a85; font-size:12.5px; margin-bottom:12px;"></div>
+      <div id="authErr" style="color:#ff808b; font-size:12.5px; margin-bottom:12px;"></div>
       <button class="btn btn-accent" style="width:100%;" id="authBtn" onclick="submitAuth()">Войти</button>
       <div style="text-align:center; margin-top:14px; font-size:13px; color:var(--text-dim);">
-        <a href="#" style="color:#ff7a85; text-decoration:none; font-weight:600;" id="authSwitch" onclick="toggleAuthMode(event)">Нет аккаунта? Зарегистрироваться</a>
+        <a href="#" style="color:#ff808b; text-decoration:none; font-weight:600;" id="authSwitch" onclick="toggleAuthMode(event)">Нет аккаунта? Зарегистрироваться</a>
       </div>
       <button class="btn btn-ghost" style="width:100%; margin-top:8px;" onclick="closeModal('authModal')">Отмена</button>
     </div>
   </div>
 
-  <!-- МОДАЛКА ВСТАВКИ КАРТИНКИ -->
+  <!-- МОДАЛКА КАРТИНКИ -->
   <div class="modal-bg" id="imgModal">
     <div class="modal-card">
       <h3>Вставить картинку</h3>
       <div class="field-label">Прямая ссылка на изображение (URL)</div>
       <input type="text" class="input-field" id="imgUrlInput" placeholder="https://...">
       <div class="field-label">Подпись под картинкой (необязательно)</div>
-      <input type="text" class="input-field" id="imgCapInput" placeholder="Схема сектора...">
+      <input type="text" class="input-field" id="imgCapInput" placeholder="Схема объекта...">
       <div style="display:flex; gap:8px;">
         <button class="btn btn-accent" style="flex:1;" onclick="confirmInsertImage()">Вставить</button>
         <button class="btn" onclick="closeModal('imgModal')">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА КОНСТРУКТОРА КНОПКИ ВНУТРИ СТАТЬИ -->
+  <div class="modal-bg" id="btnBuilderModal">
+    <div class="modal-card" style="max-width:500px;">
+      <h3 id="btnModalHeading">🔘 Создать кнопку в статье</h3>
+      <div class="field-label">Текст на кнопке (можно с эмодзи)</div>
+      <input type="text" class="input-field" id="cbLabel" placeholder="⚡ Открыть секретный файл" oninput="updateCustomBtnPreview()">
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div>
+          <div class="field-label">Стиль кнопки</div>
+          <select class="input-field" id="cbStyle" onchange="updateCustomBtnPreview()">
+            <option value="cb-solid">Неон / Заливка</option>
+            <option value="cb-outline">Контурная</option>
+            <option value="cb-terminal">Терминал [SCP]</option>
+            <option value="cb-glass">Стеклянная</option>
+            <option value="cb-danger">Тревога (пульсация)</option>
+          </select>
+        </div>
+        <div>
+          <div class="field-label">Размер</div>
+          <select class="input-field" id="cbSize" onchange="updateCustomBtnPreview()">
+            <option value="cb-sm">Компактная</option>
+            <option value="cb-md" selected>Обычная</option>
+            <option value="cb-lg">Крупная</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; padding:12px; border-radius:11px; background:rgba(255,255,255,0.03); border:1px solid var(--border);">
+        <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--text-dim);">
+          Цвет:
+          <input type="color" id="cbColor" value="#e63946" oninput="updateCustomBtnPreview()" style="cursor:pointer;">
+        </label>
+        <div id="cbPreviewArea"></div>
+      </div>
+
+      <div class="field-label">Что произойдет при нажатии?</div>
+      <select class="input-field" id="cbAction" onchange="toggleBtnActionFields()">
+        <option value="popup">💬 Показать всплывающее окно с текстом</option>
+        <option value="article">📄 Перейти к другой статье архива</option>
+        <option value="subpage">📑 Открыть подстатью на этой странице</option>
+        <option value="link">🌐 Открыть внешнюю ссылку (URL)</option>
+      </select>
+
+      <div id="cbActionFields"></div>
+
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <button class="btn btn-accent" style="flex:1;" id="cbSaveBtn" onclick="confirmInsertCustomButton()">Вставить кнопку</button>
+        <button class="btn" id="cbDeleteBtn" style="display:none; color:#ff808b;" onclick="deleteEditingCustomButton()">Удалить</button>
+        <button class="btn" onclick="closeModal('btnBuilderModal')">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА СЕКРЕТНОГО БЛОКА С ПАРОЛЕМ -->
+  <div class="modal-bg" id="lockModal">
+    <div class="modal-card">
+      <h3>🔒 Добавить блок с паролем</h3>
+      <div class="field-label">Заголовок закрытого блока</div>
+      <input type="text" class="input-field" id="lockTitleInput" placeholder="ДОСЬЕ УРОВНЯ 5 // СЕКРЕТНО">
+      <div class="field-label">Пароль для открытия</div>
+      <input type="text" class="input-field" id="lockPassInput" placeholder="Например: 621 или банан">
+      <div class="field-label">Подсказка (необязательно)</div>
+      <input type="text" class="input-field" id="lockHintInput" placeholder="Код написан на стене бункера...">
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-accent" style="flex:1;" onclick="confirmInsertLockBlock()">Добавить блок</button>
+        <button class="btn" onclick="closeModal('lockModal')">Отмена</button>
       </div>
     </div>
   </div>
@@ -1088,6 +1707,15 @@
     </div>
   </div>
 
+  <!-- МОДАЛКА ВСПЛЫВАЮЩЕГО СООБЩЕНИЯ ОТ КАСТОМНОЙ КНОПКИ -->
+  <div class="modal-bg" id="lorePopupModal" onclick="if(event.target===this) closeModal('lorePopupModal')">
+    <div class="modal-card lore-popup-card">
+      <h3 id="lorePopupTitle" style="color:var(--gold); font-family:var(--mono); font-size:17px;">// СООБЩЕНИЕ</h3>
+      <div class="lore-popup-body" id="lorePopupBody"></div>
+      <button class="btn btn-accent" style="width:100%;" onclick="closeModal('lorePopupModal')">Закрыть терминал</button>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = "https://iaovaboelpkqeovgwtga.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_yyMYAhXZEGMkLLmiCdMviA__OT2Arr3";
@@ -1096,11 +1724,14 @@
     let articles = [];
     let customTags = [];
     let allRatings = [];
+
     let homeTagFilter = "all";
+    let homeViewMode = localStorage.getItem("banana_home_view") || "cards"; // "cards" | "list"
+    let homeSortMode = "newest"; // "newest" | "rating" | "alpha"
 
     let currentUser = null;
     let currentProfile = null;
-    let currentView = "home"; // "home" | "article" | "editor" | "admin"
+    let currentView = "home";
     let currentAdminTab = "users";
     let activeArticleId = null;
     let activeSubIndex = -1;
@@ -1108,13 +1739,44 @@
 
     let editDraft = null;
     let editActiveSub = -1;
+    let studioActiveTab = "wallpapers";
     let lastFocusedEditor = null;
     let savedRange = null;
+    let editingButtonEl = null;
 
     let profileChannel = null;
     let rolePollTimer = null;
 
     const ROLE_NAMES = { reader: "Читатель", editor: "Редактор", admin: "Админ" };
+
+    // Встроенные пресеты обоев (работают мгновенно без внешних серверов)
+    const WALLPAPER_PRESETS = {
+      none: { name: "Без обоев", css: "" },
+      abyss: {
+        name: "🌊 Глубина",
+        css: "radial-gradient(circle at 20% 20%, #0e3a5c 0%, #071929 45%, #030912 100%)"
+      },
+      crimson: {
+        name: "🚨 Красная тревога",
+        css: "radial-gradient(circle at 50% 15%, #5c101b 0%, #24060b 52%, #0a0305 100%)"
+      },
+      cyber: {
+        name: "⚡ Кибер-сетка",
+        css: "linear-gradient(rgba(56,189,248,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(56,189,248,0.12) 1px, transparent 1px), radial-gradient(circle at 50% 0%, #102a43 0%, #050a14 80%)"
+      },
+      cosmos: {
+        name: "🌌 Космос",
+        css: "radial-gradient(ellipse at 25% 25%, rgba(139,92,246,0.34), transparent 50%), radial-gradient(ellipse at 80% 70%, rgba(236,72,153,0.22), transparent 50%), linear-gradient(160deg, #060714 0%, #110c24 55%, #05070e 100%)"
+      },
+      bunker: {
+        name: "🏭 Бункер",
+        css: "repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 2px, transparent 2px, transparent 16px), linear-gradient(180deg, #1d2128 0%, #0d0f13 100%)"
+      },
+      golden: {
+        name: "🍌 Золотой архив",
+        css: "radial-gradient(circle at 75% 20%, rgba(245,184,46,0.28), transparent 52%), radial-gradient(circle at 15% 80%, rgba(217,119,6,0.2), transparent 55%), linear-gradient(155deg, #141108 0%, #0a0906 100%)"
+      }
+    };
 
     // =========================================================================
     // УВЕДОМЛЕНИЯ (TOASTS)
@@ -1134,7 +1796,22 @@
     }
 
     // =========================================================================
-    // ИНИЦИАЛИЗАЦИЯ И АВТОМАТИЧЕСКАЯ СИНХРОНИЗАЦИЯ РОЛИ (БЕЗ CTRL+F5)
+    // ПОЛОСА ПРОГРЕССА ЧТЕНИЯ
+    // =========================================================================
+    window.addEventListener("scroll", () => {
+      const bar = document.getElementById("readProgress");
+      if (currentView !== "article") {
+        bar.classList.remove("visible");
+        return;
+      }
+      bar.classList.add("visible");
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+      bar.style.width = pct + "%";
+    });
+
+    // =========================================================================
+    // ИНИЦИАЛИЗАЦИЯ И АВТО-СИНХРОНИЗАЦИЯ РОЛЕЙ (БЕЗ CTRL+F5)
     // =========================================================================
     async function init() {
       const { data: { session } } = await sb.auth.getSession();
@@ -1158,7 +1835,6 @@
         }
       });
 
-      // Проверка обновлений роли при возвращении на вкладку
       window.addEventListener("focus", () => syncProfileNow());
       document.addEventListener("visibilitychange", () => {
         if (!document.hidden) syncProfileNow();
@@ -1166,6 +1842,14 @@
 
       renderAuthUI();
       await loadAllData();
+
+      // Проверка прямой ссылки вида #article=ID
+      const hashMatch = location.hash.match(/^#article=([a-zA-Z0-9-]+)$/);
+      if (hashMatch && articles.some(a => a.id === hashMatch[1])) {
+        viewArticle(hashMatch[1]);
+      } else {
+        renderHome();
+      }
     }
 
     async function loadProfile(user, opts = {}) {
@@ -1222,8 +1906,6 @@
 
     function startProfileLiveSync(userId) {
       stopProfileLiveSync();
-
-      // 1. Supabase Realtime (мгновенно, если включен Realtime на profiles)
       profileChannel = sb
         .channel(`profile-sync-${userId}`)
         .on("postgres_changes", {
@@ -1243,22 +1925,14 @@
         })
         .subscribe();
 
-      // 2. Тихая проверка каждые 5 секунд (гарантирует автообновление роли даже без настройки Realtime)
       rolePollTimer = setInterval(() => syncProfileNow(), 5000);
     }
 
     function stopProfileLiveSync() {
-      if (profileChannel) {
-        sb.removeChannel(profileChannel);
-        profileChannel = null;
-      }
-      if (rolePollTimer) {
-        clearInterval(rolePollTimer);
-        rolePollTimer = null;
-      }
+      if (profileChannel) { sb.removeChannel(profileChannel); profileChannel = null; }
+      if (rolePollTimer) { clearInterval(rolePollTimer); rolePollTimer = null; }
     }
 
-    // Безопасно обновляет текущий экран (не трогает открытый редактор статьи, чтобы не сбросить текст)
     function refreshCurrentViewSafe() {
       if (currentView === "editor" && editDraft) return;
       if (currentView === "article" && activeArticleId) {
@@ -1278,28 +1952,15 @@
         sb.from("article_ratings").select("*")
       ]);
       if (artRes.error) console.error("Ошибка articles:", artRes.error);
-      if (tagRes.error) console.warn("custom_tags:", tagRes.error.message);
-      if (rateRes.error) console.warn("article_ratings:", rateRes.error.message);
-
       articles = artRes.data || [];
       customTags = tagRes.data || [];
       allRatings = rateRes.data || [];
-
       renderSidebar();
-      if (currentView === "home") renderHome();
     }
 
-    function canEdit() {
-      return currentProfile && (currentProfile.role === "editor" || currentProfile.role === "admin");
-    }
-    function isAdmin() {
-      return currentProfile && currentProfile.role === "admin";
-    }
-
-    function getTagById(tagId) {
-      if (!tagId) return null;
-      return customTags.find(t => t.id === tagId) || null;
-    }
+    function canEdit() { return currentProfile && (currentProfile.role === "editor" || currentProfile.role === "admin"); }
+    function isAdmin() { return currentProfile && currentProfile.role === "admin"; }
+    function getTagById(tagId) { return tagId ? (customTags.find(t => t.id === tagId) || null) : null; }
 
     function getArticleRatingStats(artId) {
       const list = allRatings.filter(r => r.article_id === artId);
@@ -1307,6 +1968,15 @@
       const avg = count ? (list.reduce((s, r) => s + Number(r.rating), 0) / count) : 0;
       const mine = currentUser ? (list.find(r => r.user_id === currentUser.id)?.rating || 0) : 0;
       return { count, avg, mine };
+    }
+
+    function hexToRgba(hex, alpha = 1) {
+      if (!hex || !hex.startsWith("#")) return `rgba(15, 19, 28, ${alpha})`;
+      const full = hex.length === 4 ? "#" + hex[1]+hex[1]+hex[2]+hex[2]+hex[3]+hex[3] : hex;
+      const r = parseInt(full.slice(1, 3), 16) || 15;
+      const g = parseInt(full.slice(3, 5), 16) || 19;
+      const b = parseInt(full.slice(5, 7), 16) || 28;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
 
     function isLightBg(hex) {
@@ -1323,6 +1993,131 @@
       });
     }
 
+    // =========================================================================
+    // ПРИМЕНЕНИЕ ОБОЕВ И ИЗОЛИРОВАННОГО CSS СТАТЬИ
+    // =========================================================================
+    function clearArticleEnvironment() {
+      const wp = document.getElementById("articleWallpaperLayer");
+      const dim = document.getElementById("articleWallpaperDim");
+      const styleTag = document.getElementById("customArticleStyleTag");
+      wp.classList.remove("active");
+      dim.classList.remove("active");
+      wp.style.backgroundImage = "";
+      wp.style.backgroundSize = "cover";
+      wp.style.filter = "";
+      styleTag.textContent = "";
+      document.getElementById("readProgress").classList.remove("visible");
+    }
+
+    function applyArticleEnvironment(st = {}) {
+      const wp = document.getElementById("articleWallpaperLayer");
+      const dim = document.getElementById("articleWallpaperDim");
+      const styleTag = document.getElementById("customArticleStyleTag");
+
+      const url = (st.wallpaperUrl || "").trim();
+      const presetKey = st.wallpaperPreset || "none";
+      const blur = Number(st.wallpaperBlur ?? 0);
+      const dimPct = Number(st.wallpaperDim ?? 45);
+
+      if (url && /^https?:\/\//i.test(url)) {
+        wp.style.backgroundImage = `url("${url.replace(/"/g, '\\"')}")`;
+        wp.style.backgroundSize = "cover";
+        wp.style.filter = blur > 0 ? `blur(${blur}px) scale(1.04)` : "none";
+        wp.classList.add("active");
+        dim.style.background = `rgba(7, 9, 14, ${Math.min(0.95, Math.max(0, dimPct / 100))})`;
+        dim.classList.add("active");
+      } else if (presetKey && presetKey !== "none" && WALLPAPER_PRESETS[presetKey]) {
+        wp.style.backgroundImage = WALLPAPER_PRESETS[presetKey].css;
+        wp.style.backgroundSize = presetKey === "cyber" ? "44px 44px, 44px 44px, cover" : "cover";
+        wp.style.filter = blur > 0 ? `blur(${blur}px)` : "none";
+        wp.classList.add("active");
+        dim.style.background = `rgba(7, 9, 14, ${Math.min(0.9, Math.max(0, (dimPct - 15) / 100))})`;
+        dim.classList.add("active");
+      } else {
+        wp.classList.remove("active");
+        dim.classList.remove("active");
+      }
+
+      styleTag.textContent = scopeCustomCss(st.customCss || "", ".article-scope");
+    }
+
+    function scopeCustomCss(rawCss, scope) {
+      if (!rawCss || !rawCss.trim()) return "";
+      let safe = rawCss
+        .replace(/<\/style/gi, "")
+        .replace(/@import[^;]*;?/gi, "")
+        .replace(/javascript:/gi, "")
+        .replace(/expression\s*\(/gi, "");
+
+      // Удаляем комментарии
+      safe = safe.replace(/\/\*[\s\S]*?\*\//g, "");
+
+      // Префиксируем селекторы, сохраняя @keyframes и @media
+      let out = "";
+      let i = 0;
+      function processBlock(cssStr) {
+        let res = "";
+        let pos = 0;
+        while (pos < cssStr.length) {
+          const openIdx = cssStr.indexOf("{", pos);
+          if (openIdx === -1) break;
+          const header = cssStr.slice(pos, openIdx).trim();
+          let depth = 1;
+          let cur = openIdx + 1;
+          while (cur < cssStr.length && depth > 0) {
+            if (cssStr[cur] === "{") depth++;
+            else if (cssStr[cur] === "}") depth--;
+            cur++;
+          }
+          const body = cssStr.slice(openIdx + 1, cur - 1);
+          if (header.startsWith("@keyframes") || header.startsWith("@-webkit-keyframes")) {
+            res += `${header} { ${body} }\n`;
+          } else if (header.startsWith("@media") || header.startsWith("@supports")) {
+            res += `${header} { ${processBlock(body)} }\n`;
+          } else if (header && !header.startsWith("@")) {
+            const scopedSel = header.split(",").map(s => {
+              const t = s.trim();
+              if (!t) return "";
+              if (t === ".paper" || t === "article" || t === ":root" || t === "body") return scope;
+              if (t.startsWith(".paper")) return t.replace(/^\.paper/, scope);
+              return `${scope} ${t}`;
+            }).filter(Boolean).join(", ");
+            if (scopedSel) res += `${scopedSel} { ${body} }\n`;
+          }
+          pos = cur;
+        }
+        return res;
+      }
+      out = processBlock(safe);
+      return out;
+    }
+
+    function buildPaperInlineStyle(st = {}) {
+      const bgHex = st.bgColor || "#0f131c";
+      const fgHex = st.textColor || "#eef2fa";
+      const font = st.fontFamily || "'Inter', sans-serif";
+      const size = st.fontSize || 16;
+      const opacity = (st.cardOpacity !== undefined ? Number(st.cardOpacity) : 90) / 100;
+      const radius = st.cardRadius !== undefined ? Number(st.cardRadius) : 20;
+      const accent = st.accentColor || "#e63946";
+      const glow = st.borderGlow ? `0 0 36px ${hexToRgba(accent, 0.32)}, 0 24px 64px rgba(0,0,0,0.48)` : "";
+      const borderCol = st.borderGlow ? `border-color:${hexToRgba(accent, 0.55)};` : "";
+
+      return [
+        `background:${hexToRgba(bgHex, opacity)};`,
+        `color:${escAttr(fgHex)};`,
+        `font-family:${escAttr(font)};`,
+        `font-size:${size}px;`,
+        `border-radius:${radius}px;`,
+        `--article-accent:${escAttr(accent)};`,
+        borderCol,
+        glow ? `box-shadow:${glow};` : ""
+      ].join(" ");
+    }
+
+    // =========================================================================
+    // ВЕРХНИЙ ИНТЕРФЕЙС И САЙДБАР
+    // =========================================================================
     function renderAuthUI() {
       const top = document.getElementById("topAuthArea");
       const navCreate = document.getElementById("navCreate");
@@ -1374,7 +2169,7 @@
     };
 
     // =========================================================================
-    // РАСПАКОВКА КОНТЕНТА СТАТЬИ
+    // РАСПАКОВКА КОНТЕНТА И ПОДСЧЕТ ВРЕМЕНИ ЧТЕНИЯ
     // =========================================================================
     function unpackArticleContent(art) {
       const b = art.blocks;
@@ -1407,11 +2202,45 @@
       return { mainHtml: htmlParts.join(""), subpages: subs };
     }
 
+    function extractPlainText(html) {
+      const div = document.createElement("div");
+      div.innerHTML = html || "";
+      div.querySelectorAll(".scp-lock-body").forEach(el => el.remove()); // не спойлерим запароленный текст в превью!
+      return (div.textContent || "").replace(/\s+/g, " ").trim();
+    }
+
+    function estimateReadMinutes(mainHtml, subpages) {
+      const text = extractPlainText(mainHtml) + " " + (subpages || []).map(s => extractPlainText(s.html)).join(" ");
+      const words = text.split(/\s+/).filter(Boolean).length;
+      return Math.max(1, Math.round(words / 180));
+    }
+
+    window.openRandomArticle = function() {
+      if (!articles.length) return showToast("В архиве пока нет статей");
+      const pool = articles.length > 1 ? articles.filter(a => a.id !== activeArticleId) : articles;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      viewArticle(pick.id);
+    };
+
     // =========================================================================
-    // ГЛАВНАЯ СТРАНИЦА
+    // КРУТАЯ ГЛАВНАЯ СТРАНИЦА
     // =========================================================================
+    window.setHomeViewMode = function(mode) {
+      homeViewMode = mode;
+      localStorage.setItem("banana_home_view", mode);
+      renderHome(homeTagFilter);
+    };
+
+    window.setHomeSortMode = function(mode) {
+      homeSortMode = mode;
+      renderHome(homeTagFilter);
+    };
+
     window.renderHome = function(filterTag = homeTagFilter) {
       hideFloatingToolbar();
+      clearArticleEnvironment();
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+
       currentView = "home";
       homeTagFilter = filterTag;
       activeArticleId = null;
@@ -1419,83 +2248,217 @@
       setActiveNav("navHome");
       renderSidebar();
 
-      const visibleArticles = homeTagFilter === "all"
-        ? articles
+      // Статистика архива
+      const totalSubpages = articles.reduce((sum, a) => sum + unpackArticleContent(a).subpages.length, 0);
+      const totalVotes = allRatings.length;
+      const ratedArticles = articles
+        .filter(a => !a.ratings_disabled)
+        .map(a => ({ art: a, stats: getArticleRatingStats(a.id) }))
+        .filter(x => x.stats.count > 0)
+        .sort((a, b) => b.stats.avg - a.stats.avg || b.stats.count - a.stats.count);
+
+      // Фильтрация и сортировка каталога
+      let list = homeTagFilter === "all"
+        ? [...articles]
         : articles.filter(a => a.admin_tag_id === homeTagFilter);
 
-      let filterBarHtml = "";
-      if (customTags.length > 0) {
-        filterBarHtml = `
-          <div class="tag-filter-bar">
-            <button class="tag-filter-chip ${homeTagFilter === "all" ? "active" : ""}" onclick="renderHome('all')">Все (${articles.length})</button>
-            ${customTags.map(t => `
-              <button class="tag-filter-chip ${homeTagFilter === t.id ? "active" : ""}" onclick="renderHome('${t.id}')">
-                ${esc(t.label)}
-              </button>
-            `).join("")}
+      if (homeSortMode === "rating") {
+        list.sort((a, b) => getArticleRatingStats(b.id).avg - getArticleRatingStats(a.id).avg);
+      } else if (homeSortMode === "alpha") {
+        list.sort((a, b) => (a.title || "").localeCompare(b.title || "", "ru"));
+      }
+
+      // Топ по оценкам (если есть оценённые статьи)
+      let topRatedSection = "";
+      if (ratedArticles.length > 0) {
+        const top3 = ratedArticles.slice(0, 3);
+        topRatedSection = `
+          <div>
+            <div class="section-block-title">
+              <h2>🔥 Лучшие по оценкам</h2>
+            </div>
+            <div class="featured-grid">
+              ${top3.map(({ art, stats }) => {
+                const tag = getTagById(art.admin_tag_id);
+                return `
+                  <div class="featured-card" onclick="viewArticle('${art.id}')">
+                    <div>
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                        <span class="home-star-pill">★ ${stats.avg.toFixed(1)} (${stats.count})</span>
+                        ${tag ? `<span class="admin-tag-badge" style="--tag-c:${escAttr(tag.color)}; font-size:11px; padding:3px 8px;">${esc(tag.label)}</span>` : ""}
+                      </div>
+                      <div style="font-size:17px; font-weight:700; color:#fff;">${esc(art.title)}</div>
+                    </div>
+                    <div style="font-size:12px; color:#b8c4da; font-family:var(--mono);">
+                      ${art.map_name ? esc(art.map_name) : `Автор: ${esc(art.author_name || "Неизвестен")}`}
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
           </div>
         `;
       }
 
-      const listHtml = visibleArticles.length
-        ? `<div class="home-list">
-            ${visibleArticles.map(art => {
-              const { subpages } = unpackArticleContent(art);
-              const tag = getTagById(art.admin_tag_id);
-              const stats = getArticleRatingStats(art.id);
+      // Фильтры тегов
+      const filterBarHtml = customTags.length > 0 ? `
+        <div class="tag-filter-bar">
+          <button class="tag-filter-chip ${homeTagFilter === "all" ? "active" : ""}" onclick="renderHome('all')">Все (${articles.length})</button>
+          ${customTags.map(t => `
+            <button class="tag-filter-chip ${homeTagFilter === t.id ? "active" : ""}" onclick="renderHome('${t.id}')">
+              ${esc(t.label)}
+            </button>
+          `).join("")}
+        </div>
+      ` : "";
 
-              const subParts = [];
-              if (art.map_name) subParts.push(art.map_name);
-              if (subpages.length) subParts.push(`подстатей: ${subpages.length}`);
+      // Рендер каталога (Карточки или Список)
+      let catalogHtml = `<p style="color:var(--text-dim); text-align:center; padding:30px 0;">Статей в этом разделе пока нет.</p>`;
+      if (list.length > 0) {
+        if (homeViewMode === "cards") {
+          catalogHtml = `
+            <div class="cards-grid">
+              ${list.map(art => {
+                const { mainHtml, subpages } = unpackArticleContent(art);
+                const tag = getTagById(art.admin_tag_id);
+                const stats = getArticleRatingStats(art.id);
+                const st = art.page_style || {};
+                const excerpt = extractPlainText(mainHtml) || "Откройте документ, чтобы прочитать содержимое...";
+                const mins = estimateReadMinutes(mainHtml, subpages);
 
-              const starHtml = (!art.ratings_disabled && stats.count > 0)
-                ? `<span class="home-star-pill" title="Средняя оценка (${stats.count})">★ ${stats.avg.toFixed(1)}</span>`
-                : "";
+                let bannerBg = `linear-gradient(135deg, ${hexToRgba(st.accentColor || "#e63946", 0.35)}, ${hexToRgba(st.bgColor || "#141824", 0.9)})`;
+                if (st.wallpaperUrl && /^https?:\/\//i.test(st.wallpaperUrl)) {
+                  bannerBg = `url("${st.wallpaperUrl.replace(/"/g, '\\"')}")`;
+                } else if (st.wallpaperPreset && st.wallpaperPreset !== "none" && WALLPAPER_PRESETS[st.wallpaperPreset]) {
+                  bannerBg = WALLPAPER_PRESETS[st.wallpaperPreset].css;
+                }
 
-              const tagHtml = tag
-                ? `<span class="admin-tag-badge" style="--tag-c:${escAttr(tag.color)};">${esc(tag.label)}</span>`
-                : "";
-
-              return `
-                <div class="home-link-row" onclick="viewArticle('${art.id}')">
-                  <div class="home-row-left">
-                    <span class="home-link-title">${esc(art.title)}</span>
-                    ${subParts.length ? `<span class="home-link-sub">${esc(subParts.join(" • "))}</span>` : ""}
+                return `
+                  <div class="lore-card" onclick="viewArticle('${art.id}')">
+                    <div class="lore-card-banner" style="background-image:${bannerBg};"></div>
+                    <div class="lore-card-body">
+                      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
+                        ${tag ? `<span class="admin-tag-badge" style="--tag-c:${escAttr(tag.color)}; font-size:11.5px; padding:3px 9px;">${esc(tag.label)}</span>` : `<span></span>`}
+                        ${(!art.ratings_disabled && stats.count > 0) ? `<span class="home-star-pill">★ ${stats.avg.toFixed(1)}</span>` : ""}
+                      </div>
+                      <div class="lore-card-title">${esc(art.title)}</div>
+                      <div class="lore-card-excerpt">${esc(excerpt)}</div>
+                      <div class="lore-card-footer">
+                        <span>${art.map_name ? "🗺 " + esc(art.map_name) : "⏱ ~" + mins + " мин"}</span>
+                        <span>${subpages.length ? "📑 Разделов: " + subpages.length : "👤 " + esc(art.author_name || "Автор")}</span>
+                      </div>
+                    </div>
                   </div>
-                  <div class="home-row-right">
-                    ${starHtml}
-                    ${tagHtml}
-                    <span class="home-arrow">→</span>
+                `;
+              }).join("")}
+            </div>
+          `;
+        } else {
+          catalogHtml = `
+            <div class="home-list">
+              ${list.map(art => {
+                const { mainHtml, subpages } = unpackArticleContent(art);
+                const tag = getTagById(art.admin_tag_id);
+                const stats = getArticleRatingStats(art.id);
+                const mins = estimateReadMinutes(mainHtml, subpages);
+
+                const subParts = [];
+                if (art.map_name) subParts.push(art.map_name);
+                if (subpages.length) subParts.push(`подстатей: ${subpages.length}`);
+                subParts.push(`~${mins} мин`);
+
+                const starHtml = (!art.ratings_disabled && stats.count > 0)
+                  ? `<span class="home-star-pill">★ ${stats.avg.toFixed(1)}</span>`
+                  : "";
+                const tagHtml = tag
+                  ? `<span class="admin-tag-badge" style="--tag-c:${escAttr(tag.color)};">${esc(tag.label)}</span>`
+                  : "";
+
+                return `
+                  <div class="home-link-row" onclick="viewArticle('${art.id}')">
+                    <div class="home-row-left">
+                      <span class="home-link-title">${esc(art.title)}</span>
+                      <span class="home-link-sub">${esc(subParts.join(" • "))}</span>
+                    </div>
+                    <div class="home-row-right">
+                      ${starHtml}
+                      ${tagHtml}
+                    </div>
                   </div>
-                </div>
-              `;
-            }).join("")}
-          </div>`
-        : `<p style="color:var(--text-dim); margin-top:24px; text-align:center;">Статей в этом разделе пока нет.</p>`;
+                `;
+              }).join("")}
+            </div>
+          `;
+        }
+      }
 
       document.getElementById("mainContainer").innerHTML = `
-        <div class="paper">
-          <div class="home-hero">
-            <div>
-              <div class="home-hero-kicker">// ЦЕНТРАЛЬНЫЙ КАТАЛОГ // СТАТЕЙ: ${articles.length}</div>
-              <h1>Архив лора Банана</h1>
-              <div class="home-hero-sub">Выберите статью или документ из списка ниже</div>
+        <div class="home-wrap">
+          <section class="mega-hero">
+            <div class="hero-top">
+              <div>
+                <div class="hero-badge"><span class="pulse-dot"></span> АРХИВ ОНЛАЙН // ДОСТУП ОТКРЫТ</div>
+                <h1>Архив лора Банана</h1>
+                <p>Интерактивная база данных по объектам, картам, экспедициям и засекреченным протоколам. Выбирайте документ, исследуйте вложенные досье и оценивайте лучшие истории.</p>
+                <div class="hero-cta-row">
+                  ${canEdit() ? `<button class="btn btn-accent" onclick="openEditor()">✨ Создать статью</button>` : ""}
+                  <button class="btn btn-gold" onclick="openRandomArticle()">🎲 Случайная статья</button>
+                  ${isAdmin() ? `<button class="btn" onclick="renderAdminPanel('tags')">🏷 Управление тегами</button>` : ""}
+                </div>
+              </div>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              ${isAdmin() ? `<button class="btn btn-sm" onclick="renderAdminPanel('tags')">🏷 Мои теги</button>` : ""}
-              ${canEdit() ? `<button class="btn btn-accent btn-sm" onclick="openEditor()">+ Новая статья</button>` : ""}
+
+            <div class="hero-stats-grid">
+              <div class="stat-tile">
+                <div class="stat-num">${articles.length}</div>
+                <div class="stat-lbl">Статей в базе</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-num">${totalSubpages}</div>
+                <div class="stat-lbl">Подстатей и досье</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-num">${customTags.length}</div>
+                <div class="stat-lbl">Категорий-тегов</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-num" style="color:var(--gold);">${totalVotes}</div>
+                <div class="stat-lbl">Оценок читателей</div>
+              </div>
             </div>
-          </div>
-          ${filterBarHtml}
-          ${listHtml}
+          </section>
+
+          ${topRatedSection}
+
+          <section class="catalog-panel">
+            <div class="catalog-controls">
+              <div class="section-block-title" style="margin:0;">
+                <h2>📚 Все документы архива</h2>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <select class="compact-select" onchange="setHomeSortMode(this.value)">
+                  <option value="newest" ${homeSortMode === "newest" ? "selected" : ""}>🕒 Сначала новые</option>
+                  <option value="rating" ${homeSortMode === "rating" ? "selected" : ""}>⭐ По рейтингу</option>
+                  <option value="alpha" ${homeSortMode === "alpha" ? "selected" : ""}>🔤 По алфавиту</option>
+                </select>
+                <div class="view-toggle">
+                  <button class="${homeViewMode === "cards" ? "active" : ""}" onclick="setHomeViewMode('cards')">⊞ Карточки</button>
+                  <button class="${homeViewMode === "list" ? "active" : ""}" onclick="setHomeViewMode('list')">☰ Список</button>
+                </div>
+              </div>
+            </div>
+
+            ${filterBarHtml}
+            ${catalogHtml}
+          </section>
         </div>
       `;
     };
 
     // =========================================================================
-    // ПРОСМОТР СТАТЬИ + ОЦЕНКИ + БЫСТРАЯ ПАНЕЛЬ АДМИНА
+    // ПРОСМОТР СТАТЬИ
     // =========================================================================
-    window.viewArticle = function(id, subIdx = -1) {
+    window.viewArticle = function(id, subIdx = -1, scrollToSub = false) {
       hideFloatingToolbar();
       currentView = "article";
       activeArticleId = id;
@@ -1507,42 +2470,44 @@
       const art = articles.find(a => a.id === id);
       if (!art) return renderHome();
 
-      const st = art.page_style || {};
-      const bg = st.bgColor || "#11151e";
-      const fg = st.textColor || "#edf1f8";
-      const font = st.fontFamily || "'Inter', sans-serif";
-      const baseSize = st.fontSize || 16;
-      const lightPaper = isLightBg(bg);
-
-      const { mainHtml, subpages } = unpackArticleContent(art);
-      const tag = getTagById(art.admin_tag_id);
-
-      let actionBarHtml = "";
-      if (canEdit()) {
-        const adminControls = isAdmin() ? `
-          <div class="admin-quick-controls">
-            <select class="compact-select" title="Надпись / тег рядом с названием" onchange="adminSetArticleTag('${art.id}', this.value)">
-              <option value="">🏷 Без тега</option>
-              ${customTags.map(t => `<option value="${t.id}" ${art.admin_tag_id === t.id ? "selected" : ""}>${esc(t.label)}</option>`).join("")}
-            </select>
-            <button class="btn btn-sm" title="Создать новый тег" onclick="openQuickTagModal('${art.id}')">+ Тег</button>
-            <button class="btn btn-sm" style="${art.ratings_disabled ? "border-color:#ff7a85; color:#ff7a85;" : "border-color:rgba(245,176,39,0.45); color:#f5c35b;"}" onclick="adminToggleRatings('${art.id}', ${!art.ratings_disabled})">
-              ${art.ratings_disabled ? "🚫 Звёздочки отключены" : "⭐ Звёздочки включены"}
-            </button>
-          </div>
-        ` : `<div></div>`;
-
-        actionBarHtml = `
-          <div class="article-action-bar">
-            ${adminControls}
-            <div style="display:flex; gap:8px;">
-              <button class="btn btn-accent btn-sm" onclick="openEditor('${art.id}')">✏️ Редактировать</button>
-              <button class="btn btn-sm" onclick="deleteArticle('${art.id}')">🗑 Удалить</button>
-            </div>
-          </div>
-        `;
+      if (location.hash !== `#article=${id}`) {
+        history.replaceState(null, "", `#article=${id}`);
       }
 
+      const st = art.page_style || {};
+      applyArticleEnvironment(st);
+
+      const lightPaper = isLightBg(st.bgColor || "#0f131c");
+      const { mainHtml, subpages } = unpackArticleContent(art);
+      const tag = getTagById(art.admin_tag_id);
+      const mins = estimateReadMinutes(mainHtml, subpages);
+
+      // Верхняя панель действий (ссылка + админ-контролы + правка)
+      const adminControls = isAdmin() ? `
+        <div class="admin-quick-controls">
+          <select class="compact-select" title="Надпись / тег рядом с названием" onchange="adminSetArticleTag('${art.id}', this.value)">
+            <option value="">🏷 Без тега</option>
+            ${customTags.map(t => `<option value="${t.id}" ${art.admin_tag_id === t.id ? "selected" : ""}>${esc(t.label)}</option>`).join("")}
+          </select>
+          <button class="btn btn-sm" onclick="openQuickTagModal('${art.id}')">+ Тег</button>
+          <button class="btn btn-sm" style="${art.ratings_disabled ? "border-color:#ff808b; color:#ff808b;" : "border-color:rgba(245,184,46,0.48); color:#ffd97d;"}" onclick="adminToggleRatings('${art.id}', ${!art.ratings_disabled})">
+            ${art.ratings_disabled ? "🚫 Звёзды откл." : "⭐ Звёзды вкл."}
+          </button>
+        </div>
+      ` : `<button class="btn btn-sm" onclick="renderHome()">← На главную</button>`;
+
+      const actionBarHtml = `
+        <div class="article-action-bar">
+          ${adminControls}
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="copyArticleLink('${art.id}')">🔗 Ссылка</button>
+            ${canEdit() ? `<button class="btn btn-accent btn-sm" onclick="openEditor('${art.id}')">✏️ Редактировать</button>` : ""}
+            ${canEdit() ? `<button class="btn btn-sm" onclick="deleteArticle('${art.id}')">🗑</button>` : ""}
+          </div>
+        </div>
+      `;
+
+      // Подстатьи
       let subSectionHtml = "";
       if (subpages.length > 0) {
         const btns = subpages.map((sp, i) => `
@@ -1555,7 +2520,7 @@
         if (activeSubIndex >= 0 && subpages[activeSubIndex]) {
           const sp = subpages[activeSubIndex];
           openedCard = `
-            <div class="subpage-card">
+            <div class="subpage-card" id="openedSubpageCard">
               <div class="subpage-card-head">
                 <h2 style="margin:0; font-size:21px;">${esc(sp.title)}</h2>
                 <button class="btn btn-ghost btn-sm" style="color:inherit; opacity:0.75;" onclick="toggleReadSubpage('${art.id}', -1)">✕ Свернуть</button>
@@ -1574,10 +2539,17 @@
         `;
       }
 
+      const paperClasses = `paper article-scope view-mode ${st.scanlines ? "with-scanlines" : ""}`;
+
       document.getElementById("mainContainer").innerHTML = `
         ${actionBarHtml}
-        <article class="paper" id="viewPaper" style="background:${escAttr(bg)}; color:${escAttr(fg)}; font-family:${escAttr(font)}; font-size:${baseSize}px;">
-          ${art.map_name ? `<div class="doc-tag-view">${esc(art.map_name)}</div>` : ""}
+        <article class="${paperClasses}" id="viewPaper" style="${buildPaperInlineStyle(st)}">
+          <div class="doc-meta-strip">
+            ${art.map_name ? `<span>🗺 ${esc(art.map_name)}</span><span>•</span>` : ""}
+            <span>⏱ ~${mins} мин чтения</span>
+            <span>•</span>
+            <span>👤 ${esc(art.author_name || "Неизвестен")}</span>
+          </div>
           <div class="doc-head-row">
             <h1 class="doc-title-view">${esc(art.title)}</h1>
             ${tag ? `<span class="admin-tag-badge ${lightPaper ? "light-surface" : ""}" style="--tag-c:${escAttr(tag.color)};">${esc(tag.label)}</span>` : ""}
@@ -1585,13 +2557,44 @@
           <div class="wysiwyg">${sanitizeHtml(mainHtml)}</div>
           ${subSectionHtml}
           <div id="ratingWidgetSlot">${buildRatingWidgetHtml(art)}</div>
-          <div style="margin-top:32px; padding-top:12px; border-top:1px solid rgba(128,128,128,0.2); font-size:12px; opacity:0.55; font-family:var(--mono);">
-            Автор: ${esc(art.author_name || "Неизвестен")}
-          </div>
         </article>
       `;
 
       const vp = document.getElementById("viewPaper");
+
+      // Активируем замочки на запароленных блоках
+      vp.querySelectorAll(".scp-lock-box").forEach(box => {
+        const hint = box.getAttribute("data-hint") || "";
+        const gate = document.createElement("div");
+        gate.className = "scp-lock-gate";
+        gate.innerHTML = `
+          <div style="font-size:13px; opacity:0.85;">${hint ? `💡 Подсказка: ${esc(hint)}` : "Введите кодовое слово для расшифровки скрытого материала:"}</div>
+          <div class="scp-lock-row">
+            <input type="password" class="scp-lock-input" placeholder="Введите пароль...">
+            <button type="button" class="btn btn-gold btn-sm scp-lock-submit">🔓 Открыть</button>
+          </div>
+        `;
+        box.insertBefore(gate, box.querySelector(".scp-lock-body"));
+
+        const tryUnlock = () => {
+          const inp = gate.querySelector(".scp-lock-input");
+          const expected = (box.getAttribute("data-pass") || "").trim().toLowerCase();
+          if (inp.value.trim().toLowerCase() === expected) {
+            box.classList.add("unlocked");
+            gate.remove();
+            showToast("Доступ разрешён!", "success");
+          } else {
+            box.classList.remove("shake");
+            void box.offsetWidth;
+            box.classList.add("shake");
+            showToast("Неверный пароль");
+          }
+        };
+        gate.querySelector(".scp-lock-submit").addEventListener("click", tryUnlock);
+        gate.querySelector(".scp-lock-input").addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock(); });
+      });
+
+      // Единый обработчик кликов по спойлерам и кастомным кнопкам
       vp.addEventListener("click", (e) => {
         const head = e.target.closest(".scp-spoiler-head");
         if (head) {
@@ -1599,10 +2602,50 @@
           sp.classList.toggle("open");
           const icon = head.querySelector(".sp-icon");
           if (icon) icon.textContent = sp.classList.contains("open") ? "▼" : "▶";
+          return;
+        }
+
+        const cbtn = e.target.closest(".custom-lore-btn");
+        if (cbtn) {
+          const action = cbtn.getAttribute("data-action");
+          const target = cbtn.getAttribute("data-target") || "";
+          if (action === "popup") {
+            document.getElementById("lorePopupTitle").textContent = cbtn.getAttribute("data-msg-title") || cbtn.textContent;
+            document.getElementById("lorePopupBody").textContent = cbtn.getAttribute("data-msg-body") || "";
+            openModal("lorePopupModal");
+          } else if (action === "article" && target) {
+            if (articles.some(a => a.id === target)) {
+              viewArticle(target);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            } else {
+              showToast("Целевая статья не найдена");
+            }
+          } else if (action === "subpage") {
+            const idx = Number(target);
+            if (!Number.isNaN(idx) && subpages[idx]) {
+              viewArticle(art.id, idx, true);
+            } else {
+              showToast("Подстатья не найдена");
+            }
+          } else if (action === "link" && /^https?:\/\//i.test(target)) {
+            window.open(target, "_blank", "noopener,noreferrer");
+          }
         }
       });
+
+      if (scrollToSub) {
+        setTimeout(() => document.getElementById("openedSubpageCard")?.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
+      }
     };
 
+    window.copyArticleLink = function(id) {
+      const url = `${location.origin}${location.pathname}#article=${id}`;
+      navigator.clipboard?.writeText(url).then(() => showToast("Ссылка скопирована!", "success"));
+    };
+
+    // =========================================================================
+    // ОЦЕНКИ ЗВЁЗДОЧКАМИ
+    // =========================================================================
     function buildRatingWidgetHtml(art) {
       if (art.ratings_disabled) {
         return isAdmin()
@@ -1656,8 +2699,7 @@
 
     window.hoverStars = function(num) {
       document.querySelectorAll("#starsRow .star-btn").forEach(btn => {
-        const v = Number(btn.dataset.star);
-        btn.classList.toggle("filled", v <= num);
+        btn.classList.toggle("filled", Number(btn.dataset.star) <= num);
       });
     };
 
@@ -1672,10 +2714,7 @@
         rating: stars
       }, { onConflict: "article_id,user_id" });
 
-      if (error) {
-        showToast("Не удалось сохранить оценку: " + error.message);
-        return;
-      }
+      if (error) return showToast("Не удалось сохранить оценку: " + error.message);
 
       const idx = allRatings.findIndex(r => r.article_id === artId && r.user_id === currentUser.id);
       if (idx >= 0) allRatings[idx].rating = stars;
@@ -1763,7 +2802,7 @@
     };
 
     // =========================================================================
-    // ВИЗУАЛЬНЫЙ РЕДАКТОР (WYSIWYG + ВСПЛЫВАЮЩАЯ ПАНЕЛЬ + ПОДСТАТЬИ)
+    // ВИЗУАЛЬНЫЙ РЕДАКТОР + CSS/ОБОИ СТУДИЯ + КНОПКИ + ПАРОЛИ
     // =========================================================================
     window.openEditor = function(editId = null) {
       if (!canEdit()) return showToast("У вас нет прав редактора");
@@ -1774,6 +2813,23 @@
       renderSidebar();
 
       const existing = editId ? articles.find(a => a.id === editId) : null;
+      const baseStyle = {
+        bgColor: "#0f131c",
+        textColor: "#eef2fa",
+        accentColor: "#e63946",
+        fontSize: 16,
+        fontFamily: "'Inter', sans-serif",
+        cardOpacity: 90,
+        cardRadius: 20,
+        borderGlow: false,
+        scanlines: false,
+        wallpaperPreset: "none",
+        wallpaperUrl: "",
+        wallpaperBlur: 0,
+        wallpaperDim: 45,
+        customCss: ""
+      };
+
       if (existing) {
         const unpacked = unpackArticleContent(existing);
         editDraft = {
@@ -1782,12 +2838,7 @@
           map_name: existing.map_name || "",
           admin_tag_id: existing.admin_tag_id || null,
           ratings_disabled: Boolean(existing.ratings_disabled),
-          page_style: {
-            bgColor: existing.page_style?.bgColor || "#11151e",
-            textColor: existing.page_style?.textColor || "#edf1f8",
-            fontSize: existing.page_style?.fontSize || 16,
-            fontFamily: existing.page_style?.fontFamily || "'Inter', sans-serif"
-          },
+          page_style: { ...baseStyle, ...(existing.page_style || {}) },
           mainHtml: unpacked.mainHtml,
           subpages: JSON.parse(JSON.stringify(unpacked.subpages))
         };
@@ -1798,12 +2849,7 @@
           map_name: "",
           admin_tag_id: null,
           ratings_disabled: false,
-          page_style: {
-            bgColor: "#11151e",
-            textColor: "#edf1f8",
-            fontSize: 16,
-            fontFamily: "'Inter', sans-serif"
-          },
+          page_style: baseStyle,
           mainHtml: "",
           subpages: []
         };
@@ -1829,8 +2875,147 @@
       }
     }
 
+    function applyLiveEditorPaperStyle() {
+      const st = editDraft.page_style;
+      applyArticleEnvironment(st);
+      const p = document.getElementById("editPaper");
+      if (!p) return;
+      p.setAttribute("style", buildPaperInlineStyle(st));
+      p.classList.toggle("with-scanlines", Boolean(st.scanlines));
+    }
+
+    function renderStudioContent() {
+      const st = editDraft.page_style;
+      const container = document.getElementById("studioTabBody");
+      if (!container) return;
+
+      if (studioActiveTab === "wallpapers") {
+        container.innerHTML = `
+          <div style="font-size:12px; color:var(--text-dim); margin-bottom:8px;">Готовые обои:</div>
+          <div class="wallpaper-presets">
+            ${Object.entries(WALLPAPER_PRESETS).map(([k, v]) => `
+              <button class="wp-chip" style="${st.wallpaperPreset === k && !st.wallpaperUrl ? "border-color:var(--gold); color:#ffd97d;" : ""}" onclick="setWallpaperPreset('${k}')">${v.name}</button>
+            `).join("")}
+          </div>
+          <div class="studio-grid">
+            <div class="studio-field" style="grid-column: span 2;">
+              <span>Своя картинка обоев (прямая ссылка https://...):</span>
+              <input type="text" value="${escAttr(st.wallpaperUrl || "")}" placeholder="https://example.com/wallpaper.jpg (оставьте пустым для пресета)" oninput="setStyleProp('wallpaperUrl', this.value)">
+            </div>
+            <div class="studio-field">
+              <span>Затемнение обоев: <b id="lblWpDim">${st.wallpaperDim}%</b></span>
+              <input type="range" min="0" max="90" value="${st.wallpaperDim}" oninput="document.getElementById('lblWpDim').textContent=this.value+'%'; setStyleProp('wallpaperDim', Number(this.value))">
+            </div>
+            <div class="studio-field">
+              <span>Размытие обоев: <b id="lblWpBlur">${st.wallpaperBlur}px</b></span>
+              <input type="range" min="0" max="20" value="${st.wallpaperBlur}" oninput="document.getElementById('lblWpBlur').textContent=this.value+'px'; setStyleProp('wallpaperBlur', Number(this.value))">
+            </div>
+            <div class="studio-field">
+              <span>Прозрачность листа статьи: <b id="lblCardOp">${st.cardOpacity}%</b></span>
+              <input type="range" min="45" max="100" value="${st.cardOpacity}" oninput="document.getElementById('lblCardOp').textContent=this.value+'%'; setStyleProp('cardOpacity', Number(this.value))">
+            </div>
+          </div>
+        `;
+      } else if (studioActiveTab === "design") {
+        container.innerHTML = `
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+            <span style="font-size:12px; color:var(--text-dim);">Быстрые темы листа:</span>
+            <div class="theme-dots-row">
+              <div class="theme-dot" style="background:#0f131c;" title="Тёмный" onclick="applyTheme('#0f131c','#eef2fa','#e63946')"></div>
+              <div class="theme-dot" style="background:#ffffff;" title="Белый Wiki" onclick="applyTheme('#ffffff','#1a1a1a','#990011')"></div>
+              <div class="theme-dot" style="background:#071929;" title="Глубина" onclick="applyTheme('#071929','#dbeafe','#38bdf8')"></div>
+              <div class="theme-dot" style="background:#21090e;" title="Тревога" onclick="applyTheme('#21090e','#ffe4e6','#ff4d5a')"></div>
+              <div class="theme-dot" style="background:#f4efe2;" title="Архивная бумага" onclick="applyTheme('#f4efe2','#231f18','#990011')"></div>
+              <div class="theme-dot" style="background:#0c1a14;" title="Матрица / Терминал" onclick="applyTheme('#0c1a14','#bbf7d0','#10b981')"></div>
+            </div>
+          </div>
+          <div class="studio-grid">
+            <div class="studio-field">
+              <span>Цвета (Фон / Текст / Акцент):</span>
+              <div style="display:flex; gap:10px; align-items:center;">
+                <input type="color" value="${st.bgColor}" title="Фон листа" oninput="setStyleProp('bgColor', this.value)">
+                <input type="color" value="${st.textColor}" title="Цвет текста" oninput="setStyleProp('textColor', this.value)">
+                <input type="color" value="${st.accentColor}" title="Акцентный цвет" oninput="setStyleProp('accentColor', this.value)">
+              </div>
+            </div>
+            <div class="studio-field">
+              <span>Шрифт страницы:</span>
+              <select onchange="setStyleProp('fontFamily', this.value)">
+                <option value="'Inter', sans-serif" ${st.fontFamily.includes("Inter") ? "selected" : ""}>Современный (Inter)</option>
+                <option value="'JetBrains Mono', monospace" ${st.fontFamily.includes("Mono") ? "selected" : ""}>Терминал (JetBrains Mono)</option>
+                <option value="'Merriweather', serif" ${st.fontFamily.includes("Merriweather") ? "selected" : ""}>Книжный (Merriweather)</option>
+                <option value="'Rubik', sans-serif" ${st.fontFamily.includes("Rubik") ? "selected" : ""}>Геометричный (Rubik)</option>
+              </select>
+            </div>
+            <div class="studio-field">
+              <span>Скругление углов листа: <b id="lblRad">${st.cardRadius}px</b></span>
+              <input type="range" min="0" max="36" value="${st.cardRadius}" oninput="document.getElementById('lblRad').textContent=this.value+'px'; setStyleProp('cardRadius', Number(this.value))">
+            </div>
+            <div class="studio-field">
+              <span>Эффекты:</span>
+              <label style="display:flex; align-items:center; gap:7px; color:#eef2fa; cursor:pointer;">
+                <input type="checkbox" ${st.borderGlow ? "checked" : ""} onchange="setStyleProp('borderGlow', this.checked)">
+                Неоновое свечение рамки
+              </label>
+              <label style="display:flex; align-items:center; gap:7px; color:#eef2fa; cursor:pointer;">
+                <input type="checkbox" ${st.scanlines ? "checked" : ""} onchange="setStyleProp('scanlines', this.checked)">
+                CRT-сканлайны терминала
+              </label>
+            </div>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <span style="font-size:12px; color:var(--text-dim);">Любой CSS для этой статьи (применяется сразу и не ломает меню сайта):</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="wp-chip" onclick="appendCssSnippet('neonTitle')">+ Неоновый заголовок</button>
+              <button class="wp-chip" onclick="appendCssSnippet('cyberBorder')">+ Кибер-рамка листа</button>
+              <button class="wp-chip" onclick="appendCssSnippet('goldSubpages')">+ Золотые кнопки подстатей</button>
+              <button class="wp-chip" onclick="appendCssSnippet('clear')" style="color:#ff808b;">Очистить</button>
+            </div>
+          </div>
+          <div class="studio-field">
+            <textarea id="customCssInput" placeholder="/* Например: */\nh1 { text-shadow: 0 0 18px #38bdf8; }\n.paper { border: 2px solid #38bdf8; }\np { letter-spacing: 0.3px; }" oninput="setStyleProp('customCss', this.value)">${esc(st.customCss || "")}</textarea>
+          </div>
+        `;
+      }
+    }
+
+    window.switchStudioTab = function(tab) {
+      studioActiveTab = tab;
+      document.querySelectorAll(".studio-tabs button").forEach(b => {
+        b.classList.toggle("btn-accent", b.dataset.stab === tab);
+      });
+      renderStudioContent();
+    };
+
+    window.setWallpaperPreset = function(key) {
+      editDraft.page_style.wallpaperPreset = key;
+      editDraft.page_style.wallpaperUrl = "";
+      applyLiveEditorPaperStyle();
+      renderStudioContent();
+    };
+
+    window.appendCssSnippet = function(kind) {
+      const snippets = {
+        neonTitle: `\nh1, .doc-title-input {\n  text-shadow: 0 0 18px #38bdf8, 0 0 36px rgba(56,189,248,0.45);\n  letter-spacing: 1px;\n}\n`,
+        cyberBorder: `\n.paper {\n  border: 2px solid #f5b82e;\n  box-shadow: 0 0 40px rgba(245, 184, 46, 0.25);\n}\n`,
+        goldSubpages: `\n.sub-pill {\n  border-color: #f5b82e;\n  color: #ffd97d;\n}\n.sub-pill.active {\n  background: linear-gradient(135deg, #f5b82e, #d97706);\n  color: #0b0e14;\n}\n`
+      };
+      if (kind === "clear") {
+        editDraft.page_style.customCss = "";
+      } else {
+        editDraft.page_style.customCss = (editDraft.page_style.customCss || "") + (snippets[kind] || "");
+      }
+      const ta = document.getElementById("customCssInput");
+      if (ta) ta.value = editDraft.page_style.customCss;
+      applyLiveEditorPaperStyle();
+    };
+
     function renderEditor() {
       const st = editDraft.page_style;
+      applyArticleEnvironment(st);
       const main = document.getElementById("mainContainer");
 
       const subBtns = editDraft.subpages.map((sp, i) => `
@@ -1849,7 +3034,7 @@
               <div style="display:flex; gap:6px;">
                 <button class="btn btn-sm" title="Сдвинуть влево" onclick="moveSubpage(${editActiveSub}, -1)">←</button>
                 <button class="btn btn-sm" title="Сдвинуть вправо" onclick="moveSubpage(${editActiveSub}, 1)">→</button>
-                <button class="btn btn-sm" style="color:#ff7a85;" onclick="deleteSubpage(${editActiveSub})">🗑 Удалить</button>
+                <button class="btn btn-sm" style="color:#ff808b;" onclick="deleteSubpage(${editActiveSub})">🗑 Удалить</button>
               </div>
             </div>
             <div id="subWysiwyg" class="wysiwyg" contenteditable="true" data-placeholder="Пишите текст подстатьи здесь... Выделите текст, чтобы изменить размер, жирность или цвет.">${sp.html || ""}</div>
@@ -1858,29 +3043,29 @@
       }
 
       const adminOptionsBar = isAdmin() ? `
-        <div class="style-popover open" style="padding:12px 16px; margin-bottom:16px;">
-          <div class="style-grid" style="justify-content:space-between;">
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span style="font-size:12.5px; color:var(--text-dim);">Надпись на главной:</span>
-              <select class="compact-select" onchange="editDraft.admin_tag_id = this.value || null">
-                <option value="">Без тега</option>
-                ${customTags.map(t => `<option value="${t.id}" ${editDraft.admin_tag_id === t.id ? "selected" : ""}>${esc(t.label)}</option>`).join("")}
-              </select>
-              <button class="btn btn-sm" onclick="openQuickTagModal(null)">+ Создать тег</button>
-            </div>
-            <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; user-select:none;">
-              <input type="checkbox" ${editDraft.ratings_disabled ? "checked" : ""} onchange="editDraft.ratings_disabled = this.checked" style="width:16px; height:16px; accent-color:var(--accent);">
-              <span>Запретить ставить звёздочки этой статье</span>
-            </label>
+        <div class="article-action-bar" style="margin-bottom:16px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:12.5px; color:var(--text-dim);">Надпись на главной:</span>
+            <select class="compact-select" onchange="editDraft.admin_tag_id = this.value || null">
+              <option value="">Без тега</option>
+              ${customTags.map(t => `<option value="${t.id}" ${editDraft.admin_tag_id === t.id ? "selected" : ""}>${esc(t.label)}</option>`).join("")}
+            </select>
+            <button class="btn btn-sm" onclick="openQuickTagModal(null)">+ Тег</button>
           </div>
+          <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; user-select:none;">
+            <input type="checkbox" ${editDraft.ratings_disabled ? "checked" : ""} onchange="editDraft.ratings_disabled = this.checked" style="width:16px; height:16px; accent-color:var(--accent);">
+            <span>Запретить звёздочки</span>
+          </label>
         </div>
       ` : "";
 
       main.innerHTML = `
         <div class="editor-dock">
           <div class="dock-group">
-            <button class="btn btn-sm" onclick="toggleStylePopover()">🎨 Фон и шрифт</button>
+            <button class="btn btn-gold btn-sm" onclick="toggleStudioPanel()">🎨 Обои и CSS</button>
             <div class="dock-divider"></div>
+            <button class="btn btn-sm" onmousedown="saveSelection()" onclick="openCustomButtonModal(null)">🔘 Кнопка</button>
+            <button class="btn btn-sm" onmousedown="saveSelection()" onclick="openLockBlockModal()">🔒 Пароль</button>
             <button class="btn btn-sm" onmousedown="saveSelection()" onclick="openImageInsert()">🖼 Картинка</button>
             <button class="btn btn-sm" onmousedown="event.preventDefault()" onclick="insertWidget('spoiler')">👁 Спойлер</button>
             <button class="btn btn-sm" onmousedown="event.preventDefault()" onclick="insertWidget('callout')">📦 Врезка</button>
@@ -1892,42 +3077,23 @@
           </div>
         </div>
 
-        <div class="style-popover" id="stylePopover">
-          <div class="style-grid">
-            <div class="style-field">
-              <span>Темы:</span>
-              <div class="theme-dot" style="background:#11151e;" title="Темный" onclick="applyTheme('#11151e','#edf1f8')"></div>
-              <div class="theme-dot" style="background:#ffffff;" title="Белый лист" onclick="applyTheme('#ffffff','#1a1a1a')"></div>
-              <div class="theme-dot" style="background:#081826;" title="Глубина / Подлодка" onclick="applyTheme('#081826','#dbeafe')"></div>
-              <div class="theme-dot" style="background:#1e0b10;" title="Красная тревога" onclick="applyTheme('#1e0b10','#ffe4e6')"></div>
-              <div class="theme-dot" style="background:#f4efe4;" title="Архивная бумага" onclick="applyTheme('#f4efe4','#221e17')"></div>
-            </div>
-            <div class="style-field">
-              <span>Фон:</span>
-              <input type="color" value="${st.bgColor}" oninput="setStyleProp('bgColor', this.value)">
-            </div>
-            <div class="style-field">
-              <span>Текст:</span>
-              <input type="color" value="${st.textColor}" oninput="setStyleProp('textColor', this.value)">
-            </div>
-            <div class="style-field">
-              <span>Шрифт:</span>
-              <select onchange="setStyleProp('fontFamily', this.value)">
-                <option value="'Inter', sans-serif" ${st.fontFamily.includes("Inter") ? "selected" : ""}>Современный (Sans)</option>
-                <option value="'JetBrains Mono', monospace" ${st.fontFamily.includes("Mono") ? "selected" : ""}>Терминал (Mono)</option>
-                <option value="'Merriweather', serif" ${st.fontFamily.includes("Merriweather") ? "selected" : ""}>Книжный (Serif)</option>
-              </select>
-            </div>
+        <!-- СТУДИЯ ОБОЕВ, СТИЛЯ И CSS -->
+        <div class="studio-panel" id="studioPanel">
+          <div class="studio-tabs">
+            <button class="btn btn-sm ${studioActiveTab === "wallpapers" ? "btn-accent" : ""}" data-stab="wallpapers" onclick="switchStudioTab('wallpapers')">🖼 Обои и стекло</button>
+            <button class="btn btn-sm ${studioActiveTab === "design" ? "btn-accent" : ""}" data-stab="design" onclick="switchStudioTab('design')">🎨 Цвета, шрифт, эффекты</button>
+            <button class="btn btn-sm ${studioActiveTab === "css" ? "btn-accent" : ""}" data-stab="css" onclick="switchStudioTab('css')">💻 Свой CSS-код</button>
           </div>
+          <div id="studioTabBody"></div>
         </div>
 
         ${adminOptionsBar}
 
-        <div class="paper editing-mode" id="editPaper" style="background:${escAttr(st.bgColor)}; color:${escAttr(st.textColor)}; font-family:${escAttr(st.fontFamily)}; font-size:${st.fontSize}px;">
+        <div class="paper article-scope editing-mode ${st.scanlines ? "with-scanlines" : ""}" id="editPaper" style="${buildPaperInlineStyle(st)}">
           <input type="text" id="edTag" class="doc-tag-input" value="${escAttr(editDraft.map_name)}" placeholder="Карта / подпись сверху (необязательно)...">
           <input type="text" id="edTitle" class="doc-title-input" value="${escAttr(editDraft.title)}" placeholder="Название статьи (например: Подлодка Владимир)">
 
-          <div id="mainWysiwyg" class="wysiwyg" contenteditable="true" data-placeholder="Начните писать статью здесь... Выделите любой текст мышкой, чтобы увеличить его, сделать жирным, курсивом или поменять цвет.">${editDraft.mainHtml || ""}</div>
+          <div id="mainWysiwyg" class="wysiwyg" contenteditable="true" data-placeholder="Начните писать статью здесь... Выделите текст, чтобы изменить размер, жирность или цвет. Сверху можно добавить интерактивные кнопки, блоки с паролем и обои!">${editDraft.mainHtml || ""}</div>
 
           <div class="subpages-section">
             <div class="subpages-label">Кнопки подстатей внутри этой страницы</div>
@@ -1940,19 +3106,201 @@
         </div>
       `;
 
+      renderStudioContent();
+
       const mainEd = document.getElementById("mainWysiwyg");
       const subEd = document.getElementById("subWysiwyg");
       lastFocusedEditor = mainEd;
 
       [mainEd, subEd].forEach(ed => {
         if (!ed) return;
+        // Делаем обертки кнопок не-редактируемыми, чтобы клик по ним открывал настройку кнопки
+        ed.querySelectorAll(".btn-inline-wrap").forEach(w => w.setAttribute("contenteditable", "false"));
         ed.addEventListener("focus", () => { lastFocusedEditor = ed; });
         ed.addEventListener("mouseup", () => setTimeout(updateFloatingToolbar, 10));
         ed.addEventListener("keyup", () => setTimeout(updateFloatingToolbar, 10));
+        ed.addEventListener("click", (e) => {
+          const btn = e.target.closest(".custom-lore-btn");
+          if (btn) {
+            e.preventDefault();
+            e.stopPropagation();
+            openCustomButtonModal(btn);
+          }
+        });
       });
     }
 
-    // УПРАВЛЕНИЕ ПОДСТАТЬЯМИ
+    // =========================================================================
+    // КОНСТРУКТОР КАСТОМНЫХ КНОПОК ВНУТРИ СТАТЬИ
+    // =========================================================================
+    window.openCustomButtonModal = function(existingBtn = null) {
+      editingButtonEl = existingBtn;
+      document.getElementById("btnModalHeading").textContent = existingBtn ? "✏️ Настроить кнопку" : "🔘 Создать кнопку в статье";
+      document.getElementById("cbSaveBtn").textContent = existingBtn ? "Сохранить изменения" : "Вставить кнопку";
+      document.getElementById("cbDeleteBtn").style.display = existingBtn ? "inline-flex" : "none";
+
+      if (existingBtn) {
+        document.getElementById("cbLabel").value = existingBtn.textContent.trim();
+        const stClass = ["cb-solid", "cb-outline", "cb-terminal", "cb-glass", "cb-danger"].find(c => existingBtn.classList.contains(c)) || "cb-solid";
+        const szClass = ["cb-sm", "cb-md", "cb-lg"].find(c => existingBtn.classList.contains(c)) || "cb-md";
+        document.getElementById("cbStyle").value = stClass;
+        document.getElementById("cbSize").value = szClass;
+        document.getElementById("cbColor").value = existingBtn.style.getPropertyValue("--btn-c").trim() || "#e63946";
+        document.getElementById("cbAction").value = existingBtn.getAttribute("data-action") || "popup";
+      } else {
+        document.getElementById("cbLabel").value = "";
+        document.getElementById("cbStyle").value = "cb-solid";
+        document.getElementById("cbSize").value = "cb-md";
+        document.getElementById("cbColor").value = editDraft?.page_style?.accentColor || "#e63946";
+        document.getElementById("cbAction").value = "popup";
+      }
+
+      toggleBtnActionFields(existingBtn);
+      updateCustomBtnPreview();
+      openModal("btnBuilderModal");
+    };
+
+    window.toggleBtnActionFields = function(existingBtn = null) {
+      const action = document.getElementById("cbAction").value;
+      const box = document.getElementById("cbActionFields");
+      const prevTarget = existingBtn ? (existingBtn.getAttribute("data-target") || "") : "";
+      const prevTitle = existingBtn ? (existingBtn.getAttribute("data-msg-title") || "") : "";
+      const prevBody = existingBtn ? (existingBtn.getAttribute("data-msg-body") || "") : "";
+
+      if (action === "popup") {
+        box.innerHTML = `
+          <div class="field-label">Заголовок окна</div>
+          <input type="text" class="input-field" id="cbPopupTitle" value="${escAttr(prevTitle)}" placeholder="// СЕКРЕТНЫЙ ПРОТОКОЛ">
+          <div class="field-label">Текст сообщения при нажатии</div>
+          <textarea class="input-field" id="cbPopupBody" rows="4" placeholder="Текст, который увидит читатель...">${esc(prevBody)}</textarea>
+        `;
+      } else if (action === "article") {
+        box.innerHTML = `
+          <div class="field-label">Выберите статью для перехода</div>
+          <select class="input-field" id="cbTargetArticle">
+            ${articles.map(a => `<option value="${a.id}" ${prevTarget === a.id ? "selected" : ""}>${esc(a.title)}</option>`).join("") || `<option value="">Нет других статей</option>`}
+          </select>
+        `;
+      } else if (action === "subpage") {
+        syncDraftFromDOM();
+        const subs = editDraft?.subpages || [];
+        box.innerHTML = `
+          <div class="field-label">Выберите подстатью этой страницы</div>
+          <select class="input-field" id="cbTargetSub">
+            ${subs.length ? subs.map((s, idx) => `<option value="${idx}" ${prevTarget === String(idx) ? "selected" : ""}>${esc(s.title || `Раздел ${idx + 1}`)}</option>`).join("") : `<option value="">Сначала добавьте подстатью ниже</option>`}
+          </select>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="field-label">Внешняя ссылка (https://...)</div>
+          <input type="text" class="input-field" id="cbTargetLink" value="${escAttr(prevTarget)}" placeholder="https://...">
+        `;
+      }
+    };
+
+    window.updateCustomBtnPreview = function() {
+      const label = document.getElementById("cbLabel").value.trim() || "Пример кнопки";
+      const style = document.getElementById("cbStyle").value;
+      const size = document.getElementById("cbSize").value;
+      const color = document.getElementById("cbColor").value;
+      document.getElementById("cbPreviewArea").innerHTML = `
+        <button type="button" class="custom-lore-btn ${style} ${size}" style="--btn-c:${escAttr(color)};">${esc(label)}</button>
+      `;
+    };
+
+    window.confirmInsertCustomButton = function() {
+      const label = document.getElementById("cbLabel").value.trim() || "Кнопка";
+      const style = document.getElementById("cbStyle").value;
+      const size = document.getElementById("cbSize").value;
+      const color = document.getElementById("cbColor").value;
+      const action = document.getElementById("cbAction").value;
+
+      let target = "";
+      let msgTitle = "";
+      let msgBody = "";
+
+      if (action === "popup") {
+        msgTitle = document.getElementById("cbPopupTitle")?.value.trim() || label;
+        msgBody = document.getElementById("cbPopupBody")?.value.trim() || "";
+      } else if (action === "article") {
+        target = document.getElementById("cbTargetArticle")?.value || "";
+      } else if (action === "subpage") {
+        target = document.getElementById("cbTargetSub")?.value || "";
+      } else {
+        target = document.getElementById("cbTargetLink")?.value.trim() || "";
+      }
+
+      if (editingButtonEl) {
+        editingButtonEl.className = `custom-lore-btn ${style} ${size}`;
+        editingButtonEl.style.setProperty("--btn-c", color);
+        editingButtonEl.textContent = label;
+        editingButtonEl.setAttribute("data-action", action);
+        editingButtonEl.setAttribute("data-target", target);
+        editingButtonEl.setAttribute("data-msg-title", msgTitle);
+        editingButtonEl.setAttribute("data-msg-body", msgBody);
+        editingButtonEl = null;
+        closeModal("btnBuilderModal");
+        showToast("Кнопка обновлена", "success");
+        return;
+      }
+
+      closeModal("btnBuilderModal");
+      const targetEd = lastFocusedEditor || document.getElementById("mainWysiwyg");
+      if (!targetEd) return;
+      targetEd.focus();
+      restoreSelection();
+
+      const btnHtml = `<span class="btn-inline-wrap" contenteditable="false"><button type="button" class="custom-lore-btn ${style} ${size}" style="--btn-c:${escAttr(color)};" data-action="${escAttr(action)}" data-target="${escAttr(target)}" data-msg-title="${escAttr(msgTitle)}" data-msg-body="${escAttr(msgBody)}">${esc(label)}</button></span>&nbsp;`;
+      document.execCommand("insertHTML", false, btnHtml);
+    };
+
+    window.deleteEditingCustomButton = function() {
+      if (editingButtonEl) {
+        const wrap = editingButtonEl.closest(".btn-inline-wrap") || editingButtonEl;
+        wrap.remove();
+        editingButtonEl = null;
+      }
+      closeModal("btnBuilderModal");
+      showToast("Кнопка удалена");
+    };
+
+    // =========================================================================
+    // СЕКРЕТНЫЙ БЛОК С ПАРОЛЕМ
+    // =========================================================================
+    window.openLockBlockModal = function() {
+      document.getElementById("lockTitleInput").value = "🔒 ЗАСЕКРЕЧЕННЫЙ БЛОК";
+      document.getElementById("lockPassInput").value = "";
+      document.getElementById("lockHintInput").value = "";
+      openModal("lockModal");
+    };
+
+    window.confirmInsertLockBlock = function() {
+      const title = document.getElementById("lockTitleInput").value.trim() || "🔒 ЗАСЕКРЕЧЕННЫЙ БЛОК";
+      const pass = document.getElementById("lockPassInput").value.trim();
+      const hint = document.getElementById("lockHintInput").value.trim();
+      if (!pass) return showToast("Придумайте пароль для блока");
+
+      closeModal("lockModal");
+      const targetEd = lastFocusedEditor || document.getElementById("mainWysiwyg");
+      if (!targetEd) return;
+      targetEd.focus();
+      restoreSelection();
+
+      const html = `
+        <div class="scp-lock-box" data-pass="${escAttr(pass)}" data-hint="${escAttr(hint)}">
+          <div class="scp-lock-head">
+            <span class="scp-lock-title">${esc(title)}</span>
+            <span class="scp-lock-pass-badge">Пароль: ${esc(pass)}</span>
+          </div>
+          <div class="scp-lock-body"><p>Секретный текст внутри блока — редактируйте прямо здесь...</p></div>
+        </div><p><br></p>
+      `;
+      document.execCommand("insertHTML", false, html);
+    };
+
+    // =========================================================================
+    // УПРАВЛЕНИЕ ПОДСТАТЬЯМИ И СТИЛЕМ
+    // =========================================================================
     window.addSubpage = function() {
       syncDraftFromDOM();
       const defaultNames = ["Оборудование", "Персонал", "Протокол", "Приложение"];
@@ -1991,6 +3339,21 @@
       editDraft.subpages.splice(idx, 1);
       editActiveSub = editDraft.subpages.length ? Math.max(0, idx - 1) : -1;
       renderEditor();
+    };
+
+    window.toggleStudioPanel = () => document.getElementById("studioPanel")?.classList.toggle("open");
+
+    window.applyTheme = function(bg, fg, accent) {
+      editDraft.page_style.bgColor = bg;
+      editDraft.page_style.textColor = fg;
+      if (accent) editDraft.page_style.accentColor = accent;
+      applyLiveEditorPaperStyle();
+      renderStudioContent();
+    };
+
+    window.setStyleProp = function(key, val) {
+      editDraft.page_style[key] = val;
+      applyLiveEditorPaperStyle();
     };
 
     // ВСПЛЫВАЮЩАЯ ПАНЕЛЬ ФОРМАТИРОВАНИЯ
@@ -2103,24 +3466,6 @@
       hideFloatingToolbar();
     };
 
-    window.toggleStylePopover = () => document.getElementById("stylePopover")?.classList.toggle("open");
-
-    window.applyTheme = function(bg, fg) {
-      editDraft.page_style.bgColor = bg;
-      editDraft.page_style.textColor = fg;
-      const p = document.getElementById("editPaper");
-      if (p) { p.style.background = bg; p.style.color = fg; }
-    };
-
-    window.setStyleProp = function(key, val) {
-      editDraft.page_style[key] = val;
-      const p = document.getElementById("editPaper");
-      if (!p) return;
-      if (key === "bgColor") p.style.background = val;
-      if (key === "textColor") p.style.color = val;
-      if (key === "fontFamily") p.style.fontFamily = val;
-    };
-
     window.insertWidget = function(type) {
       const target = lastFocusedEditor || document.getElementById("mainWysiwyg");
       if (!target) return;
@@ -2189,13 +3534,13 @@
         const id = editDraft.id;
         await loadAllData();
         viewArticle(id);
-        showToast("Статья сохранена", "success");
+        showToast("Статья сохранена!", "success");
       } else {
         const { data, error } = await sb.from("articles").insert(record).select().single();
         if (error) return showToast("Ошибка сохранения: " + error.message);
         await loadAllData();
         viewArticle(data.id);
-        showToast("Статья опубликована", "success");
+        showToast("Статья опубликована!", "success");
       }
     };
 
@@ -2214,6 +3559,7 @@
     window.renderAdminPanel = async function(tab = "users") {
       if (!isAdmin()) return;
       hideFloatingToolbar();
+      clearArticleEnvironment();
       currentView = "admin";
       currentAdminTab = tab;
       activeArticleId = null;
@@ -2235,20 +3581,15 @@
           ? customTags.map(t => `
               <div class="home-link-row" style="cursor:default; transform:none;">
                 <span class="admin-tag-badge" style="--tag-c:${escAttr(t.color)};">${esc(t.label)}</span>
-                <button class="btn btn-sm" style="color:#ff7a85;" onclick="deleteCustomTag('${t.id}')">🗑 Удалить</button>
+                <button class="btn btn-sm" style="color:#ff808b;" onclick="deleteCustomTag('${t.id}')">🗑 Удалить</button>
               </div>
             `).join("")
           : `<p style="color:var(--text-dim);">Вы еще не создали ни одного тега.</p>`;
 
         main.innerHTML = `
           <div class="paper">
-            <div class="home-hero">
-              <div>
-                <div class="home-hero-kicker">// УПРАВЛЕНИЕ АРХИВОМ</div>
-                <h1>Админ-панель</h1>
-                <div class="home-hero-sub">Создавайте свои плашки (например: 🔍Канон Вселенной Бинэна) и вешайте их на статьи</div>
-              </div>
-            </div>
+            <h1 style="margin:0 0 6px 0; font-family:var(--display);">Админ-панель</h1>
+            <p style="color:var(--text-dim); margin:0 0 22px 0;">Создавайте свои плашки (например: 🔍Канон Вселенной Бинэна) и вешайте их на статьи</p>
             ${tabsNav}
             <div class="tag-create-box">
               <input type="text" id="adminNewTagLabel" class="input-field" style="flex:1; min-width:220px; margin:0;" placeholder="🔍Канон Вселенной Бинэна">
@@ -2286,13 +3627,8 @@
 
       main.innerHTML = `
         <div class="paper">
-          <div class="home-hero">
-            <div>
-              <div class="home-hero-kicker">// УПРАВЛЕНИЕ ПЕРСОНАЛОМ</div>
-              <h1>Админ-панель</h1>
-              <div class="home-hero-sub">Роли применяются у пользователей автоматически — обновлять страницу им не нужно</div>
-            </div>
-          </div>
+          <h1 style="margin:0 0 6px 0; font-family:var(--display);">Админ-панель</h1>
+          <p style="color:var(--text-dim); margin:0 0 22px 0;">Роли применяются у пользователей автоматически — обновлять страницу им не нужно</p>
           ${tabsNav}
           <div class="home-list">${rows}</div>
         </div>
@@ -2391,18 +3727,27 @@
       showToast("Вы вышли из аккаунта");
     };
 
-    // БЕЗОПАСНАЯ ОЧИСТКА HTML
+    // =========================================================================
+    // БЕЗОПАСНАЯ ОЧИСТКА HTML (ПОДДЕРЖКА КНОПОК, ПАРОЛЕЙ, СПОЙЛЕРОВ, КАРТИНОК)
+    // =========================================================================
     function sanitizeHtml(dirty) {
       const doc = new DOMParser().parseFromString(dirty || "", "text/html");
       const allowedTags = new Set([
         "B", "STRONG", "I", "EM", "U", "S", "STRIKE", "SPAN", "FONT",
         "BR", "DIV", "P", "HR", "UL", "OL", "LI", "BLOCKQUOTE",
-        "FIGURE", "FIGCAPTION", "IMG", "H1", "H2", "H3"
+        "FIGURE", "FIGCAPTION", "IMG", "H1", "H2", "H3", "BUTTON"
       ]);
       const allowedClasses = new Set([
         "scp-redacted", "scp-callout", "scp-spoiler", "scp-spoiler-head",
-        "scp-spoiler-body", "sp-icon", "scp-figure"
+        "scp-spoiler-body", "sp-icon", "scp-figure",
+        "btn-inline-wrap", "custom-lore-btn", "cb-solid", "cb-outline",
+        "cb-terminal", "cb-glass", "cb-danger", "cb-sm", "cb-md", "cb-lg",
+        "scp-lock-box", "scp-lock-head", "scp-lock-title", "scp-lock-pass-badge", "scp-lock-body"
       ]);
+      const allowedDataAttrs = [
+        "data-action", "data-target", "data-msg-title", "data-msg-body",
+        "data-pass", "data-hint"
+      ];
 
       function clean(node) {
         [...node.children].forEach(el => {
@@ -2414,14 +3759,24 @@
           ["fontSize", "color", "backgroundColor", "textAlign"].forEach(prop => {
             if (el.style[prop]) safeStyle[prop] = el.style[prop];
           });
+          const btnColorVar = el.style.getPropertyValue("--btn-c").trim();
           const src = el.tagName === "IMG" ? el.getAttribute("src") : null;
           const keptClasses = [...el.classList].filter(c => allowedClasses.has(c));
+          const keptData = {};
+          allowedDataAttrs.forEach(a => {
+            if (el.hasAttribute(a)) keptData[a] = el.getAttribute(a);
+          });
 
           [...el.attributes].forEach(attr => el.removeAttribute(attr.name));
 
+          if (el.tagName === "BUTTON") el.setAttribute("type", "button");
           if (keptClasses.length) el.className = keptClasses.join(" ");
           Object.assign(el.style, safeStyle);
+          if (btnColorVar && /^#[0-9a-fA-F]{3,8}$|^rgba?\(/.test(btnColorVar)) {
+            el.style.setProperty("--btn-c", btnColorVar);
+          }
           if (src && /^https?:\/\//i.test(src)) el.setAttribute("src", src);
+          Object.entries(keptData).forEach(([k, v]) => el.setAttribute(k, v));
 
           clean(el);
         });
