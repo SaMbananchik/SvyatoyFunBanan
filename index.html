@@ -3,31 +3,46 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Архив Лора // База Данных</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+  <title>Архив лора Банана</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --accent: #d92638;
-      --accent-hover: #f03246;
-      --accent-soft: rgba(217, 38, 56, 0.12);
-      --gold: #f59e0b;
-      --bg-app: #0d0f14;
-      --bg-surface: #14171f;
-      --bg-elevated: #1b202b;
-      --border-dark: rgba(255, 255, 255, 0.08);
-      --text-light: #e6eaf2;
-      --text-dim: #8b95a8;
+      --accent: #e12d39;
+      --accent-hover: #f53d49;
+      --accent-glow: rgba(225, 45, 57, 0.28);
+      --accent-soft: rgba(225, 45, 57, 0.13);
+      --gold: #f5b027;
+      --gold-soft: rgba(245, 176, 39, 0.14);
+      --green: #10b981;
+      --bg-app: #090b10;
+      --bg-surface: #11151e;
+      --bg-elevated: #181d29;
+      --bg-hover: #202636;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.15);
+      --text-main: #edf1f8;
+      --text-dim: #8b96ab;
       --sans: 'Inter', system-ui, -apple-system, sans-serif;
       --mono: 'JetBrains Mono', monospace;
       --serif: 'Merriweather', Georgia, serif;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
     }
 
     * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
     body {
       margin: 0;
-      background: var(--bg-app);
-      color: var(--text-light);
+      background-color: var(--bg-app);
+      background-image:
+        radial-gradient(ellipse 75% 45% at 15% -5%, rgba(225, 45, 57, 0.11), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 88% 0%, rgba(245, 176, 39, 0.07), transparent 55%);
+      background-attachment: fixed;
+      color: var(--text-main);
       font-family: var(--sans);
       min-height: 100vh;
       display: flex;
@@ -35,14 +50,21 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ВЕРХНЯЯ ПАНЕЛЬ */
+    /* КАСТОМНЫЙ СКРОЛЛБАР */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.22); }
+
+    /* ВЕРХНЯЯ ШАПКА */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(16, 19, 26, 0.9);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-dark);
+      background: rgba(11, 14, 21, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
       padding: 12px 28px;
       display: flex;
       justify-content: space-between;
@@ -53,20 +75,47 @@
       content: "";
       position: absolute;
       left: 0; right: 0; bottom: -1px;
-      height: 2px;
-      background: linear-gradient(90deg, var(--accent) 0%, rgba(217,38,56,0.2) 50%, transparent 100%);
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, var(--accent) 22%, rgba(245, 176, 39, 0.55) 55%, transparent 100%);
+      opacity: 0.75;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 13px;
       cursor: pointer;
       user-select: none;
+      transition: opacity 0.15s;
     }
-    .brand svg { width: 36px; height: 36px; flex-shrink: 0; }
-    .brand-name { font-weight: 700; font-size: 16px; letter-spacing: 0.3px; color: #fff; }
-    .brand-sub { font-size: 11px; color: var(--text-dim); font-family: var(--mono); }
+    .brand:hover { opacity: 0.92; }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(225,45,57,0.22), rgba(245,176,39,0.14));
+      border: 1px solid rgba(255,255,255,0.12);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 18px rgba(225, 45, 57, 0.2);
+      flex-shrink: 0;
+    }
+    .brand-icon svg { width: 26px; height: 26px; }
+    .brand-name {
+      font-weight: 800;
+      font-size: 16.5px;
+      letter-spacing: -0.2px;
+      background: linear-gradient(90deg, #ffffff 0%, #f5d69b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-sub {
+      font-size: 10.5px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      letter-spacing: 0.9px;
+      margin-top: 1px;
+    }
 
     .top-actions {
       display: flex;
@@ -74,27 +123,42 @@
       gap: 10px;
       flex-wrap: wrap;
     }
+
     .user-pill {
       display: flex;
       align-items: center;
-      gap: 8px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-dark);
-      padding: 5px 12px;
+      gap: 9px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border-strong);
+      padding: 5px 12px 5px 10px;
       border-radius: 999px;
       font-size: 13px;
+      font-weight: 500;
+    }
+    .user-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #f59e0b);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      text-transform: uppercase;
     }
     .role-tag {
       font-family: var(--mono);
       font-size: 10px;
       font-weight: 700;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
       text-transform: uppercase;
+      letter-spacing: 0.4px;
     }
-    .role-reader { background: rgba(255,255,255,0.08); color: #b8c1d1; }
-    .role-editor { background: rgba(16, 185, 129, 0.16); color: #34d399; }
-    .role-admin { background: rgba(217, 38, 56, 0.22); color: #ff6b7a; }
+    .role-reader { background: rgba(255,255,255,0.08); color: #cbd5e1; }
+    .role-editor { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+    .role-admin { background: rgba(225, 45, 57, 0.2); color: #ff7a85; border: 1px solid rgba(225,45,57,0.38); }
 
     /* КНОПКИ */
     .btn {
@@ -102,127 +166,225 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border-dark);
+      padding: 8px 15px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
       background: var(--bg-elevated);
-      color: var(--text-light);
+      color: var(--text-main);
       font-family: inherit;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
     }
-    .btn:hover { background: #252b3b; border-color: rgba(255,255,255,0.18); }
-    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn-accent:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-    .btn-ghost { background: transparent; border-color: transparent; color: var(--text-dim); }
-    .btn-ghost:hover { background: rgba(255,255,255,0.06); color: #fff; }
-    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+    .btn:hover {
+      background: var(--bg-hover);
+      border-color: rgba(255,255,255,0.22);
+      transform: translateY(-1px);
+    }
+    .btn:active { transform: translateY(0); }
+    .btn-accent {
+      background: linear-gradient(135deg, var(--accent) 0%, #c81d2a 100%);
+      border-color: rgba(255,255,255,0.16);
+      color: #fff;
+      box-shadow: 0 4px 16px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    .btn-accent:hover {
+      background: linear-gradient(135deg, var(--accent-hover) 0%, #db2230 100%);
+      box-shadow: 0 6px 22px rgba(225,45,57,0.4);
+    }
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-dim);
+      box-shadow: none;
+    }
+    .btn-ghost:hover {
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      transform: none;
+    }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
 
     /* ОСНОВНАЯ СЕТКА */
     .layout {
-      max-width: 1360px;
+      max-width: 1380px;
       width: 100%;
       margin: 0 auto;
-      padding: 26px 24px 60px;
+      padding: 28px 24px 70px;
       display: grid;
-      grid-template-columns: 270px 1fr;
+      grid-template-columns: 276px 1fr;
       gap: 28px;
       flex: 1;
       align-items: start;
     }
 
-    /* ЛЕВОЕ МЕНЮ */
+    /* БОКОВАЯ ПАНЕЛЬ */
     .sidebar {
       position: sticky;
       top: 84px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-dark);
-      border-radius: 14px;
+      background: rgba(17, 21, 30, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
       padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      max-height: calc(100vh - 110px);
+      gap: 18px;
+      max-height: calc(100vh - 108px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+    .side-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 0 4px 8px;
     }
     .side-section-title {
       font-family: var(--mono);
       font-size: 10px;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 1px;
+      letter-spacing: 1.1px;
       color: var(--text-dim);
-      margin: 0 0 8px 6px;
     }
-    .side-nav { display: flex; flex-direction: column; gap: 3px; }
+    .side-count {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.06);
+      color: var(--text-dim);
+    }
+    .side-nav { display: flex; flex-direction: column; gap: 4px; }
     .side-item {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 13px;
-      color: #c8d0df;
+      gap: 9px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #c5cedf;
       cursor: pointer;
-      transition: 0.12s;
+      transition: all 0.14s ease;
       text-decoration: none;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      border: 1px solid transparent;
     }
     .side-item:hover { background: rgba(255,255,255,0.05); color: #fff; }
-    .side-item.active { background: var(--accent-soft); color: #ff6b7a; font-weight: 600; }
+    .side-item.active {
+      background: var(--accent-soft);
+      border-color: rgba(225, 45, 57, 0.28);
+      color: #ff7a85;
+      font-weight: 600;
+    }
+    .side-search-wrap { position: relative; margin-bottom: 10px; }
+    .side-search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12px;
+      opacity: 0.5;
+      pointer-events: none;
+    }
     .side-search {
       width: 100%;
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border-dark);
-      background: var(--bg-app);
-      color: var(--text-light);
+      padding: 9px 12px 9px 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(9, 11, 16, 0.7);
+      color: var(--text-main);
+      font-family: inherit;
       font-size: 13px;
       outline: none;
-      margin-bottom: 8px;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .side-search:focus { border-color: var(--accent); }
+    .side-search:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(225, 45, 57, 0.14);
+    }
     .side-articles-scroll {
       overflow-y: auto;
       max-height: 46vh;
       display: flex;
       flex-direction: column;
       gap: 2px;
+      padding-right: 2px;
     }
 
     /* ЛИСТ ДОКУМЕНТА */
     .document-shell { min-width: 0; }
     .paper {
-      background: #14171f;
-      color: #e6eaf2;
-      border: 1px solid var(--border-dark);
-      border-radius: 16px;
-      padding: 44px 54px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-      min-height: 70vh;
+      background: rgba(17, 21, 30, 0.88);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 46px 56px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255,255,255,0.05);
+      min-height: 72vh;
       transition: background 0.2s, color 0.2s;
       position: relative;
+      animation: fadeUp 0.2s ease-out;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     /* КАСТОМНЫЙ ТЕГ АДМИНИСТРАТОРА */
     .admin-tag-badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 4px 11px;
-      border-radius: 8px;
-      font-size: 13px;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
       font-weight: 600;
-      border: 1px solid var(--tag-c, #d92638);
-      background: color-mix(in srgb, var(--tag-c, #d92638) 16%, transparent);
+      border: 1px solid color-mix(in srgb, var(--tag-c, #e12d39) 65%, transparent);
+      background: color-mix(in srgb, var(--tag-c, #e12d39) 16%, transparent);
       color: #ffffff;
       white-space: nowrap;
-      letter-spacing: 0.1px;
+      box-shadow: 0 2px 10px color-mix(in srgb, var(--tag-c, #e12d39) 18%, transparent);
     }
-    .admin-tag-badge.light-surface {
-      color: var(--tag-c, #990011);
+    .admin-tag-badge.light-surface { color: var(--tag-c, #990011); }
+
+    /* ГЛАВНАЯ СТРАНИЦА */
+    .home-hero {
+      position: relative;
+      padding: 26px 28px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(225, 45, 57, 0.11) 0%, rgba(245, 176, 39, 0.06) 55%, rgba(255,255,255,0.02) 100%);
+      border: 1px solid rgba(255,255,255,0.09);
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .home-hero-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #f5c35b;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .home-hero h1 {
+      margin: 0;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+    }
+    .home-hero-sub {
+      color: var(--text-dim);
+      font-size: 14px;
+      margin-top: 6px;
     }
 
     /* ФИЛЬТР ТЕГОВ НА ГЛАВНОЙ */
@@ -233,53 +395,44 @@
       margin-bottom: 18px;
     }
     .tag-filter-chip {
-      padding: 5px 12px;
+      padding: 6px 13px;
       border-radius: 999px;
-      border: 1px solid var(--border-dark);
+      border: 1px solid var(--border);
       background: rgba(255,255,255,0.03);
       color: var(--text-dim);
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.14s;
+      transition: all 0.14s ease;
     }
-    .tag-filter-chip:hover { color: #fff; border-color: rgba(255,255,255,0.2); }
+    .tag-filter-chip:hover { color: #fff; border-color: rgba(255,255,255,0.22); background: rgba(255,255,255,0.06); }
     .tag-filter-chip.active {
       background: var(--accent-soft);
       border-color: var(--accent);
       color: #fff;
+      box-shadow: 0 2px 12px rgba(225,45,57,0.22);
     }
 
-    /* ГЛАВНАЯ СТРАНИЦА (СПИСОК СТАТЕЙ + ПЛАШКА ТЕГА СПРАВА) */
-    .home-header {
-      margin-bottom: 20px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid rgba(128,128,128,0.2);
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .home-header h1 { margin: 0; font-size: 28px; letter-spacing: -0.4px; }
-    .home-list { display: flex; flex-direction: column; gap: 8px; }
+    /* СПИСОК СТАТЕЙ НА ГЛАВНОЙ */
+    .home-list { display: flex; flex-direction: column; gap: 10px; }
     .home-link-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 18px;
-      border-radius: 10px;
+      padding: 16px 20px;
+      border-radius: 13px;
       background: rgba(255,255,255,0.025);
       border: 1px solid rgba(255,255,255,0.06);
       cursor: pointer;
-      transition: 0.15s;
+      transition: all 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
       gap: 16px;
       flex-wrap: wrap;
     }
     .home-link-row:hover {
-      background: rgba(217, 38, 56, 0.08);
-      border-color: rgba(217, 38, 56, 0.35);
-      transform: translateX(3px);
+      background: rgba(255,255,255,0.05);
+      border-color: rgba(225, 45, 57, 0.42);
+      transform: translateX(4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
     }
     .home-row-left {
       display: flex;
@@ -287,12 +440,18 @@
       gap: 4px;
       min-width: 0;
     }
-    .home-link-title { font-size: 16px; font-weight: 600; color: #f1f5f9; }
-    .home-link-sub { font-family: var(--mono); font-size: 11px; color: var(--text-dim); }
+    .home-link-title {
+      font-size: 16.5px;
+      font-weight: 650;
+      color: #f4f7fc;
+      transition: color 0.15s;
+    }
+    .home-link-row:hover .home-link-title { color: #ffffff; }
+    .home-link-sub { font-family: var(--mono); font-size: 11.5px; color: var(--text-dim); }
     .home-row-right {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       justify-content: flex-end;
     }
@@ -302,51 +461,55 @@
       gap: 4px;
       font-family: var(--mono);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--gold);
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.28);
-      padding: 3px 9px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(245, 176, 39, 0.32);
+      padding: 4px 10px;
       border-radius: 999px;
     }
+    .home-arrow {
+      color: var(--text-dim);
+      font-size: 14px;
+      opacity: 0.45;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .home-link-row:hover .home-arrow { transform: translateX(3px); opacity: 1; color: #ff7a85; }
 
-    /* БЫСТРАЯ ПАНЕЛЬ АДМИНА / РЕДАКТОРА НАД СТАТЬЕЙ */
+    /* БЫСТРАЯ ПАНЕЛЬ НАД СТАТЬЕЙ */
     .article-action-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 14px;
-      padding: 10px 14px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-dark);
-      border-radius: 12px;
+      margin-bottom: 16px;
+      padding: 11px 16px;
+      background: rgba(17, 21, 30, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 13px;
     }
-    .admin-quick-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .admin-quick-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .compact-select {
       background: var(--bg-app);
-      color: var(--text-light);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 7px;
-      padding: 6px 10px;
-      font-size: 12px;
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12.5px;
       font-family: inherit;
       outline: none;
+      cursor: pointer;
     }
     .compact-select:focus { border-color: var(--accent); }
 
-    /* БЛОК ЗВЁЗДОЧЕК (ОЦЕНКА СТАТЬИ) */
+    /* БЛОК ЗВЁЗДОЧЕК */
     .rating-box {
-      margin-top: 34px;
-      padding: 20px 24px;
-      border-radius: 12px;
-      border: 1px solid rgba(128,128,128,0.25);
+      margin-top: 36px;
+      padding: 22px 26px;
+      border-radius: 14px;
+      border: 1px solid rgba(128,128,128,0.22);
       background: rgba(128,128,128,0.06);
       display: flex;
       justify-content: space-between;
@@ -354,65 +517,46 @@
       flex-wrap: wrap;
       gap: 16px;
     }
-    .rating-left {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .rating-title {
-      font-weight: 700;
-      font-size: 15px;
-    }
-    .rating-stats {
-      font-family: var(--mono);
-      font-size: 12px;
-      opacity: 0.72;
-    }
-    .stars-wrap {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
+    .rating-left { display: flex; flex-direction: column; gap: 4px; }
+    .rating-title { font-weight: 700; font-size: 15.5px; }
+    .rating-stats { font-family: var(--mono); font-size: 12px; opacity: 0.72; }
+    .stars-wrap { display: flex; align-items: center; gap: 4px; justify-content: flex-end; }
     .star-btn {
       background: transparent;
       border: none;
       padding: 2px;
-      font-size: 28px;
+      font-size: 29px;
       line-height: 1;
       cursor: pointer;
-      color: rgba(148, 163, 184, 0.35);
-      transition: transform 0.12s ease, color 0.12s ease;
+      color: rgba(148, 163, 184, 0.32);
+      transition: transform 0.14s ease, color 0.14s ease;
     }
-    .star-btn.filled { color: var(--gold); text-shadow: 0 0 12px rgba(245, 158, 11, 0.35); }
-    .star-btn.interactive:hover { transform: scale(1.18); }
-    .rating-hint {
-      font-size: 12px;
-      opacity: 0.75;
-      margin-top: 4px;
-    }
+    .star-btn.filled { color: var(--gold); text-shadow: 0 0 14px rgba(245, 176, 39, 0.42); }
+    .star-btn.interactive:hover { transform: scale(1.2); }
+    .rating-hint { font-size: 12px; opacity: 0.76; margin-top: 5px; }
 
     /* ПАНЕЛЬ ИНСТРУМЕНТОВ РЕДАКТОРА */
     .editor-dock {
       position: sticky;
-      top: 72px;
+      top: 74px;
       z-index: 90;
-      background: rgba(20, 24, 33, 0.94);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 12px;
+      background: rgba(17, 21, 30, 0.94);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-strong);
+      border-radius: 13px;
       padding: 10px 14px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      box-shadow: 0 12px 34px rgba(0,0,0,0.45);
     }
     .dock-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .dock-divider { width: 1px; height: 20px; background: rgba(255,255,255,0.12); margin: 0 4px; }
 
-    /* ПОВЕРХНОСТЬ РЕДАКТИРОВАНИЯ НА САМОМ ЛИСТЕ */
+    /* ПОВЕРХНОСТЬ РЕДАКТИРОВАНИЯ НА ЛИСТЕ */
     .doc-tag-input {
       background: transparent;
       border: none;
@@ -432,12 +576,12 @@
       outline: none;
       color: inherit;
       font-family: inherit;
-      font-size: 34px;
-      font-weight: 700;
+      font-size: 36px;
+      font-weight: 800;
       width: 100%;
-      padding: 0 0 14px 0;
+      padding: 0 0 16px 0;
       margin-bottom: 24px;
-      letter-spacing: -0.5px;
+      letter-spacing: -0.6px;
     }
     .doc-title-input:focus { border-bottom-color: var(--accent); }
     .doc-head-row {
@@ -446,138 +590,142 @@
       align-items: flex-start;
       gap: 16px;
       flex-wrap: wrap;
-      padding-bottom: 14px;
-      margin-bottom: 24px;
+      padding-bottom: 16px;
+      margin-bottom: 26px;
       border-bottom: 1px solid rgba(128,128,128,0.22);
     }
     .doc-title-view {
-      font-size: 34px;
-      font-weight: 700;
+      font-size: 36px;
+      font-weight: 800;
       margin: 0;
-      letter-spacing: -0.5px;
+      letter-spacing: -0.6px;
+      line-height: 1.2;
     }
-    .doc-tag-view { font-family: var(--mono); font-size: 12px; opacity: 0.65; margin-bottom: 6px; }
+    .doc-tag-view { font-family: var(--mono); font-size: 12px; opacity: 0.65; margin-bottom: 8px; }
 
     /* ОСНОВНОЙ ТЕКСТ (WYSIWYG) */
     .wysiwyg {
-      line-height: 1.75;
+      line-height: 1.78;
       outline: none;
-      min-height: 140px;
+      min-height: 150px;
       word-break: break-word;
     }
     .wysiwyg[contenteditable="true"]:empty::before {
       content: attr(data-placeholder);
-      opacity: 0.4;
+      opacity: 0.38;
       pointer-events: none;
     }
     .wysiwyg p { margin: 0 0 12px 0; }
-    .wysiwyg hr { border: none; border-top: 1px solid rgba(128,128,128,0.3); margin: 24px 0; }
+    .wysiwyg hr { border: none; border-top: 1px solid rgba(128,128,128,0.3); margin: 26px 0; }
 
     .scp-redacted {
-      background: #000;
-      color: #000;
-      padding: 1px 5px;
-      border-radius: 3px;
+      background: #050608;
+      color: #050608;
+      padding: 1px 6px;
+      border-radius: 4px;
       transition: color 0.2s;
       cursor: help;
     }
-    .scp-redacted:hover, .editing-mode .scp-redacted { color: #ff6b7a; }
+    .scp-redacted:hover, .editing-mode .scp-redacted { color: #ff7a85; }
 
     .scp-callout {
       border-left: 4px solid var(--accent);
       background: rgba(128, 128, 128, 0.1);
-      padding: 14px 18px;
-      border-radius: 0 10px 10px 0;
+      padding: 15px 20px;
+      border-radius: 0 12px 12px 0;
       margin: 18px 0;
     }
 
     .scp-spoiler {
-      border: 1px solid rgba(128,128,128,0.3);
-      border-radius: 10px;
+      border: 1px solid rgba(128,128,128,0.28);
+      border-radius: 12px;
       margin: 18px 0;
       overflow: hidden;
       background: rgba(128,128,128,0.05);
     }
     .scp-spoiler-head {
-      padding: 10px 16px;
+      padding: 11px 16px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       user-select: none;
       background: rgba(128,128,128,0.08);
+      transition: background 0.14s;
     }
-    .scp-spoiler-head:hover { background: rgba(217, 38, 56, 0.12); }
+    .scp-spoiler-head:hover { background: rgba(225, 45, 57, 0.13); }
     .scp-spoiler-body {
-      padding: 14px 18px;
+      padding: 16px 20px;
       border-top: 1px solid rgba(128,128,128,0.2);
       display: none;
     }
     .scp-spoiler.open .scp-spoiler-body,
     .editing-mode .scp-spoiler .scp-spoiler-body { display: block; }
 
-    .scp-figure { margin: 20px auto; text-align: center; max-width: 100%; }
+    .scp-figure { margin: 22px auto; text-align: center; max-width: 100%; }
     .scp-figure img {
       max-width: 100%;
-      max-height: 480px;
-      border-radius: 10px;
+      max-height: 500px;
+      border-radius: 12px;
       border: 1px solid rgba(128,128,128,0.25);
       display: block;
       margin: 0 auto;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.3);
     }
-    .scp-figure figcaption { font-size: 12px; opacity: 0.7; margin-top: 8px; font-family: var(--mono); }
+    .scp-figure figcaption { font-size: 12px; opacity: 0.7; margin-top: 9px; font-family: var(--mono); }
 
-    /* КНОПКИ ПОДСТАТЕЙ */
+    /* ПОДСТАТЬИ */
     .subpages-section {
-      margin-top: 34px;
-      padding-top: 24px;
-      border-top: 1px solid rgba(128,128,128,0.25);
+      margin-top: 38px;
+      padding-top: 26px;
+      border-top: 1px solid rgba(128,128,128,0.24);
     }
     .subpages-label {
       font-family: var(--mono);
       font-size: 11px;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.9px;
       opacity: 0.65;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .sub-buttons-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .sub-pill {
       padding: 10px 18px;
-      border-radius: 10px;
-      border: 1px solid rgba(128,128,128,0.35);
+      border-radius: 11px;
+      border: 1px solid rgba(128,128,128,0.34);
       background: rgba(128,128,128,0.08);
       color: inherit;
       font-family: inherit;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.16s ease;
       display: inline-flex;
       align-items: center;
       gap: 8px;
     }
     .sub-pill:hover {
       border-color: var(--accent);
-      background: rgba(217, 38, 56, 0.12);
-      transform: translateY(-1px);
+      background: rgba(225, 45, 57, 0.13);
+      transform: translateY(-2px);
     }
     .sub-pill.active {
-      background: var(--accent);
-      border-color: var(--accent);
+      background: linear-gradient(135deg, var(--accent), #c81d2a);
+      border-color: transparent;
       color: #fff;
-      box-shadow: 0 6px 18px rgba(217, 38, 56, 0.32);
+      box-shadow: 0 6px 20px var(--accent-glow);
     }
     .sub-pill-add { border-style: dashed; border-color: var(--accent); color: var(--accent); background: transparent; }
 
     .subpage-card {
       margin-top: 18px;
-      border-radius: 12px;
-      border: 1px solid rgba(128,128,128,0.28);
+      border-radius: 14px;
+      border: 1px solid rgba(128,128,128,0.26);
       border-left: 4px solid var(--accent);
       background: rgba(128,128,128,0.06);
-      padding: 24px 28px;
+      padding: 26px 30px;
       animation: slideDown 0.18s ease;
     }
     @keyframes slideDown {
@@ -589,8 +737,8 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
       border-bottom: 1px solid rgba(128,128,128,0.2);
       flex-wrap: wrap;
     }
@@ -600,7 +748,7 @@
       outline: none;
       color: inherit;
       font-family: inherit;
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 700;
       flex: 1;
       min-width: 180px;
@@ -613,85 +761,87 @@
       display: none;
       align-items: center;
       gap: 2px;
-      padding: 5px 7px;
-      border-radius: 10px;
-      background: #12151d;
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: rgba(15, 19, 28, 0.96);
+      backdrop-filter: blur(14px);
       border: 1px solid rgba(255,255,255,0.16);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
       transform: translate(-50%, -100%);
       animation: popIn 0.12s ease-out;
     }
     .floating-toolbar.visible { display: flex; }
     @keyframes popIn {
-      from { opacity: 0; transform: translate(-50%, -90%) scale(0.96); }
+      from { opacity: 0; transform: translate(-50%, -90%) scale(0.95); }
       to { opacity: 1; transform: translate(-50%, -100%) scale(1); }
     }
     .ft-btn {
       background: transparent;
       border: none;
-      color: #e6eaf2;
+      color: #edf1f8;
       font-family: var(--sans);
       font-size: 13px;
       font-weight: 600;
-      min-width: 28px;
-      height: 28px;
+      min-width: 29px;
+      height: 29px;
       padding: 0 6px;
-      border-radius: 6px;
+      border-radius: 7px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      transition: background 0.12s;
     }
-    .ft-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+    .ft-btn:hover { background: rgba(255,255,255,0.13); color: #fff; }
     .ft-size-readout {
       font-family: var(--mono);
       font-size: 11px;
-      color: #9ca7bc;
+      color: #a3aec2;
       padding: 0 4px;
-      min-width: 34px;
+      min-width: 35px;
       text-align: center;
       user-select: none;
     }
     .ft-sep { width: 1px; height: 18px; background: rgba(255,255,255,0.14); margin: 0 3px; }
     .ft-color-wrap {
       position: relative;
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
+      width: 29px;
+      height: 29px;
+      border-radius: 7px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      color: #e6eaf2;
+      color: #edf1f8;
       font-size: 13px;
       font-weight: 700;
     }
-    .ft-color-wrap:hover { background: rgba(255,255,255,0.12); }
+    .ft-color-wrap:hover { background: rgba(255,255,255,0.13); }
     .ft-color-wrap input[type="color"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
 
-    /* ПАНЕЛЬ НАСТРОЙКИ ФОНА / СТИЛЯ СТРАНИЦЫ */
+    /* ПАНЕЛЬ НАСТРОЙКИ СТИЛЯ */
     .style-popover {
       display: none;
-      background: #171b24;
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 12px;
-      padding: 16px;
+      background: rgba(20, 25, 36, 0.94);
+      border: 1px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 16px 18px;
       margin-bottom: 18px;
-      color: #e6eaf2;
+      color: var(--text-main);
     }
-    .style-popover.open { display: block; }
-    .style-grid { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .style-popover.open { display: block; animation: slideDown 0.15s ease; }
+    .style-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
     .theme-dot {
       width: 28px; height: 28px; border-radius: 50%;
-      border: 2px solid rgba(255,255,255,0.25);
-      cursor: pointer; transition: transform 0.12s;
+      border: 2px solid rgba(255,255,255,0.28);
+      cursor: pointer; transition: transform 0.14s, border-color 0.14s;
     }
-    .theme-dot:hover { transform: scale(1.15); border-color: #fff; }
-    .style-field { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #b8c1d1; }
+    .theme-dot:hover { transform: scale(1.16); border-color: #fff; }
+    .style-field { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #b8c1d1; }
     .style-field select {
-      background: #0d0f14; color: #fff;
-      border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 6px; padding: 5px 8px; font-size: 12px;
+      background: var(--bg-app); color: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px; padding: 6px 9px; font-size: 12px;
     }
 
     /* АДМИН-ВКЛАДКИ */
@@ -700,7 +850,7 @@
       gap: 8px;
       margin-bottom: 22px;
       border-bottom: 1px solid rgba(255,255,255,0.1);
-      padding-bottom: 12px;
+      padding-bottom: 14px;
     }
     .tag-create-box {
       display: flex;
@@ -708,9 +858,9 @@
       gap: 10px;
       align-items: center;
       padding: 16px;
-      border-radius: 12px;
+      border-radius: 13px;
       background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
       margin-bottom: 20px;
     }
 
@@ -718,8 +868,8 @@
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.72);
-      backdrop-filter: blur(4px);
+      background: rgba(5, 7, 11, 0.76);
+      backdrop-filter: blur(6px);
       display: none;
       place-items: center;
       z-index: 2000;
@@ -728,35 +878,75 @@
     .modal-bg.open { display: grid; }
     .modal-card {
       background: var(--bg-surface);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 14px;
-      padding: 26px;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 28px;
       width: 100%;
       max-width: 420px;
-      color: var(--text-light);
-      box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+      color: var(--text-main);
+      box-shadow: 0 28px 70px rgba(0,0,0,0.6);
+      animation: fadeUp 0.16s ease-out;
     }
-    .modal-card h3 { margin: 0 0 16px 0; font-size: 18px; }
+    .modal-card h3 { margin: 0 0 18px 0; font-size: 19px; font-weight: 700; }
     .input-field {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.12);
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
       background: var(--bg-app);
       color: #fff;
       font-family: inherit;
       font-size: 14px;
       margin: 6px 0 14px 0;
       outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .input-field:focus { border-color: var(--accent); }
-    .field-label { font-size: 12px; color: var(--text-dim); }
+    .input-field:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(225, 45, 57, 0.15);
+    }
+    .field-label { font-size: 12px; color: var(--text-dim); font-weight: 500; }
+
+    /* ВСПЛЫВАЮЩИЕ УВЕДОМЛЕНИЯ (TOASTS) */
+    .toast-stack {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      background: rgba(20, 25, 36, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.5);
+      animation: toastIn 0.22s ease-out;
+      max-width: 340px;
+    }
+    .toast.success { border-left-color: var(--green); }
+    .toast.gold { border-left-color: var(--gold); }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
 
     @media (max-width: 860px) {
-      .layout { grid-template-columns: 1fr; padding: 16px; }
+      .topbar { padding: 12px 16px; }
+      .layout { grid-template-columns: 1fr; padding: 16px; gap: 18px; }
       .sidebar { position: static; max-height: none; }
-      .paper { padding: 24px 20px; }
+      .paper { padding: 26px 20px; }
       .doc-title-input, .doc-title-view { font-size: 26px; }
+      .home-hero h1 { font-size: 24px; }
     }
   </style>
 </head>
@@ -765,35 +955,45 @@
   <!-- ВЕРХНЯЯ ШАПКА -->
   <header class="topbar">
     <div class="brand" onclick="renderHome()">
-      <svg viewBox="0 0 100 100" fill="none" stroke="#ffffff" stroke-width="5">
-        <circle cx="50" cy="50" r="36" stroke-opacity="0.9" />
-        <circle cx="50" cy="50" r="22" stroke-dasharray="32 14" stroke-opacity="0.8" />
-        <path d="M50 8 L50 24 M14 71 L28 63 M86 71 L72 63" stroke-width="6"/>
-        <polygon points="50,33 36,58 64,58" fill="none" stroke="#d92638" stroke-width="4.5"/>
-      </svg>
+      <div class="brand-icon">
+        <svg viewBox="0 0 100 100" fill="none" stroke="#ffffff" stroke-width="5.5">
+          <circle cx="50" cy="50" r="36" stroke-opacity="0.9" />
+          <circle cx="50" cy="50" r="22" stroke-dasharray="32 14" stroke-opacity="0.75" />
+          <path d="M50 8 L50 24 M14 71 L28 63 M86 71 L72 63" stroke-width="6.5"/>
+          <polygon points="50,33 36,58 64,58" fill="none" stroke="#f5b027" stroke-width="5"/>
+        </svg>
+      </div>
       <div>
-        <div class="brand-name">Архив Фонда</div>
-        <div class="brand-sub">БАЗА ДАННЫХ И ЛОР</div>
+        <div class="brand-name">Архив лора Банана</div>
+        <div class="brand-sub">БАЗА ДАННЫХ И ДОКУМЕНТАЦИЯ</div>
       </div>
     </div>
     <div class="top-actions" id="topAuthArea"></div>
   </header>
 
-  <!-- ОСНОВНАЯ ЧАСТЬ -->
+  <!-- ОСНОВНАЯ СЕТКА -->
   <div class="layout">
     <aside class="sidebar">
       <div>
-        <div class="side-section-title">Навигация</div>
+        <div class="side-section-head">
+          <span class="side-section-title">Навигация</span>
+        </div>
         <div class="side-nav">
           <div class="side-item" id="navHome" onclick="renderHome()">🏠 Главная страница</div>
-          <div class="side-item" id="navCreate" style="display:none; color:#ff6b7a; font-weight:600;" onclick="openEditor()">➕ Новая статья</div>
+          <div class="side-item" id="navCreate" style="display:none; color:#ff7a85; font-weight:600;" onclick="openEditor()">➕ Новая статья</div>
           <div class="side-item" id="navAdmin" style="display:none;" onclick="renderAdminPanel('users')">👑 Админ-панель и теги</div>
         </div>
       </div>
 
       <div style="flex:1; display:flex; flex-direction:column; min-height:0;">
-        <div class="side-section-title">Статьи и данные</div>
-        <input type="text" class="side-search" id="searchInput" placeholder="Поиск..." oninput="renderSidebar()">
+        <div class="side-section-head">
+          <span class="side-section-title">Статьи и данные</span>
+          <span class="side-count" id="sideArticlesCount">0</span>
+        </div>
+        <div class="side-search-wrap">
+          <span class="side-search-icon">🔍</span>
+          <input type="text" class="side-search" id="searchInput" placeholder="Поиск по архиву..." oninput="renderSidebar()">
+        </div>
         <div class="side-articles-scroll" id="sidebarArticles"></div>
       </div>
     </aside>
@@ -829,6 +1029,9 @@
     <button class="ft-btn" title="Зацензурить выделенное" onclick="wrapRedacted()">█</button>
   </div>
 
+  <!-- КОНТЕЙНЕР УВЕДОМЛЕНИЙ -->
+  <div class="toast-stack" id="toastStack"></div>
+
   <!-- МОДАЛКА ВХОДА / РЕГИСТРАЦИИ -->
   <div class="modal-bg" id="authModal">
     <div class="modal-card">
@@ -841,10 +1044,10 @@
       <input type="email" class="input-field" id="authEmail" placeholder="name@example.com">
       <div class="field-label">Пароль (от 6 символов)</div>
       <input type="password" class="input-field" id="authPass" placeholder="••••••">
-      <div id="authErr" style="color:#ff6b7a; font-size:12px; margin-bottom:12px;"></div>
+      <div id="authErr" style="color:#ff7a85; font-size:12.5px; margin-bottom:12px;"></div>
       <button class="btn btn-accent" style="width:100%;" id="authBtn" onclick="submitAuth()">Войти</button>
       <div style="text-align:center; margin-top:14px; font-size:13px; color:var(--text-dim);">
-        <a href="#" style="color:#ff6b7a; text-decoration:none;" id="authSwitch" onclick="toggleAuthMode(event)">Нет аккаунта? Зарегистрироваться</a>
+        <a href="#" style="color:#ff7a85; text-decoration:none; font-weight:600;" id="authSwitch" onclick="toggleAuthMode(event)">Нет аккаунта? Зарегистрироваться</a>
       </div>
       <button class="btn btn-ghost" style="width:100%; margin-top:8px;" onclick="closeModal('authModal')">Отмена</button>
     </div>
@@ -865,18 +1068,18 @@
     </div>
   </div>
 
-  <!-- МОДАЛКА БЫСТРОГО СОЗДАНИЯ ТЕГА (ДЛЯ АДМИНА) -->
+  <!-- МОДАЛКА БЫСТРОГО СОЗДАНИЯ ТЕГА -->
   <div class="modal-bg" id="tagModal">
     <div class="modal-card">
       <h3>Создать новый тег</h3>
-      <div class="field-label">Текст тега (можно с эмодзи, например: 🔍 Канон Вселенной Бинэна)</div>
-      <input type="text" class="input-field" id="quickTagLabel" placeholder="🔍 Канон Вселенной Бинэна" oninput="updateQuickTagPreview()">
-      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+      <div class="field-label">Текст тега (можно с эмодзи, например: 🔍Канон Вселенной Бинэна)</div>
+      <input type="text" class="input-field" id="quickTagLabel" placeholder="🔍Канон Вселенной Бинэна" oninput="updateQuickTagPreview()">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; gap:10px; flex-wrap:wrap;">
         <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-dim);">
           Цвет рамки:
           <input type="color" id="quickTagColor" value="#3b82f6" oninput="updateQuickTagPreview()" style="cursor:pointer;">
         </label>
-        <span id="quickTagPreview" class="admin-tag-badge" style="--tag-c:#3b82f6;">🔍 Предпросмотр</span>
+        <span id="quickTagPreview" class="admin-tag-badge" style="--tag-c:#3b82f6;">🔍Предпросмотр</span>
       </div>
       <div style="display:flex; gap:8px;">
         <button class="btn btn-accent" style="flex:1;" onclick="confirmQuickCreateTag()">Создать тег</button>
@@ -897,6 +1100,8 @@
 
     let currentUser = null;
     let currentProfile = null;
+    let currentView = "home"; // "home" | "article" | "editor" | "admin"
+    let currentAdminTab = "users";
     let activeArticleId = null;
     let activeSubIndex = -1;
     let isSignUp = false;
@@ -906,32 +1111,71 @@
     let lastFocusedEditor = null;
     let savedRange = null;
 
+    let profileChannel = null;
+    let rolePollTimer = null;
+
+    const ROLE_NAMES = { reader: "Читатель", editor: "Редактор", admin: "Админ" };
+
     // =========================================================================
-    // ИНИЦИАЛИЗАЦИЯ И ЗАГРУЗКА ДАННЫХ
+    // УВЕДОМЛЕНИЯ (TOASTS)
+    // =========================================================================
+    function showToast(message, type = "default") {
+      const stack = document.getElementById("toastStack");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.transition = "opacity 0.25s, transform 0.25s";
+        el.style.opacity = "0";
+        el.style.transform = "translateY(8px)";
+        setTimeout(() => el.remove(), 260);
+      }, 3400);
+    }
+
+    // =========================================================================
+    // ИНИЦИАЛИЗАЦИЯ И АВТОМАТИЧЕСКАЯ СИНХРОНИЗАЦИЯ РОЛИ (БЕЗ CTRL+F5)
     // =========================================================================
     async function init() {
       const { data: { session } } = await sb.auth.getSession();
-      if (session?.user) await loadProfile(session.user);
+      if (session?.user) {
+        await loadProfile(session.user, { silent: true });
+        startProfileLiveSync(session.user.id);
+      }
 
       sb.auth.onAuthStateChange(async (_event, session) => {
         if (session?.user) {
-          await loadProfile(session.user);
+          const prevId = currentUser?.id;
+          await loadProfile(session.user, { silent: true });
+          if (prevId !== session.user.id) startProfileLiveSync(session.user.id);
+          refreshCurrentViewSafe();
         } else {
+          stopProfileLiveSync();
           currentUser = null;
           currentProfile = null;
           renderAuthUI();
+          refreshCurrentViewSafe();
         }
-        if (activeArticleId) viewArticle(activeArticleId, activeSubIndex);
+      });
+
+      // Проверка обновлений роли при возвращении на вкладку
+      window.addEventListener("focus", () => syncProfileNow());
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) syncProfileNow();
       });
 
       renderAuthUI();
       await loadAllData();
     }
 
-    async function loadProfile(user) {
+    async function loadProfile(user, opts = {}) {
       currentUser = user;
+      const prevRole = currentProfile?.role;
+      const prevNick = currentProfile?.nickname;
+
       const { data, error } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
       if (error) console.error("Ошибка profiles:", error);
+
       if (data) {
         currentProfile = data;
       } else {
@@ -941,10 +1185,90 @@
           nickname: user.user_metadata?.nickname || user.email.split("@")[0],
           role: "reader"
         };
-        await sb.from("profiles").insert(fallback);
-        currentProfile = fallback;
+        await sb.from("profiles").upsert(fallback, { onConflict: "id" });
+        const { data: created } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+        currentProfile = created || fallback;
       }
+
+      const roleChanged = Boolean(prevRole && currentProfile.role !== prevRole);
+      const nickChanged = Boolean(prevNick && currentProfile.nickname !== prevNick);
+
       renderAuthUI();
+
+      if (roleChanged && !opts.silent) {
+        showToast(`Ваша роль обновлена: ${ROLE_NAMES[currentProfile.role] || currentProfile.role}`, "success");
+        refreshCurrentViewSafe();
+      } else if (nickChanged && !opts.silent) {
+        refreshCurrentViewSafe();
+      }
+    }
+
+    async function syncProfileNow() {
+      if (!currentUser || document.hidden) return;
+      const { data, error } = await sb.from("profiles").select("*").eq("id", currentUser.id).maybeSingle();
+      if (error || !data) return;
+
+      const roleChanged = currentProfile && data.role !== currentProfile.role;
+      const nickChanged = currentProfile && data.nickname !== currentProfile.nickname;
+      if (roleChanged || nickChanged || !currentProfile) {
+        currentProfile = data;
+        renderAuthUI();
+        if (roleChanged) {
+          showToast(`Ваша роль обновлена: ${ROLE_NAMES[data.role] || data.role}`, "success");
+        }
+        refreshCurrentViewSafe();
+      }
+    }
+
+    function startProfileLiveSync(userId) {
+      stopProfileLiveSync();
+
+      // 1. Supabase Realtime (мгновенно, если включен Realtime на profiles)
+      profileChannel = sb
+        .channel(`profile-sync-${userId}`)
+        .on("postgres_changes", {
+          event: "UPDATE",
+          schema: "public",
+          table: "profiles",
+          filter: `id=eq.${userId}`
+        }, (payload) => {
+          if (!payload.new) return;
+          const prevRole = currentProfile?.role;
+          currentProfile = payload.new;
+          renderAuthUI();
+          if (prevRole && prevRole !== currentProfile.role) {
+            showToast(`Ваша роль обновлена: ${ROLE_NAMES[currentProfile.role] || currentProfile.role}`, "success");
+          }
+          refreshCurrentViewSafe();
+        })
+        .subscribe();
+
+      // 2. Тихая проверка каждые 5 секунд (гарантирует автообновление роли даже без настройки Realtime)
+      rolePollTimer = setInterval(() => syncProfileNow(), 5000);
+    }
+
+    function stopProfileLiveSync() {
+      if (profileChannel) {
+        sb.removeChannel(profileChannel);
+        profileChannel = null;
+      }
+      if (rolePollTimer) {
+        clearInterval(rolePollTimer);
+        rolePollTimer = null;
+      }
+    }
+
+    // Безопасно обновляет текущий экран (не трогает открытый редактор статьи, чтобы не сбросить текст)
+    function refreshCurrentViewSafe() {
+      if (currentView === "editor" && editDraft) return;
+      if (currentView === "article" && activeArticleId) {
+        viewArticle(activeArticleId, activeSubIndex);
+      } else if (currentView === "admin") {
+        if (isAdmin()) renderAdminPanel(currentAdminTab);
+        else renderHome();
+      } else {
+        renderHome();
+      }
     }
 
     async function loadAllData() {
@@ -954,15 +1278,15 @@
         sb.from("article_ratings").select("*")
       ]);
       if (artRes.error) console.error("Ошибка articles:", artRes.error);
-      if (tagRes.error) console.warn("Таблица custom_tags еще не создана:", tagRes.error.message);
-      if (rateRes.error) console.warn("Таблица article_ratings еще не создана:", rateRes.error.message);
+      if (tagRes.error) console.warn("custom_tags:", tagRes.error.message);
+      if (rateRes.error) console.warn("article_ratings:", rateRes.error.message);
 
       articles = artRes.data || [];
       customTags = tagRes.data || [];
       allRatings = rateRes.data || [];
 
       renderSidebar();
-      if (!activeArticleId && !editDraft) renderHome();
+      if (currentView === "home") renderHome();
     }
 
     function canEdit() {
@@ -993,17 +1317,24 @@
       return (r * 299 + g * 587 + b * 114) / 1000 > 150;
     }
 
+    function setActiveNav(id) {
+      ["navHome", "navCreate", "navAdmin"].forEach(n => {
+        document.getElementById(n)?.classList.toggle("active", n === id);
+      });
+    }
+
     function renderAuthUI() {
       const top = document.getElementById("topAuthArea");
       const navCreate = document.getElementById("navCreate");
       const navAdmin = document.getElementById("navAdmin");
 
       if (currentProfile) {
-        const roleMap = { reader: "Читатель", editor: "Редактор", admin: "Админ" };
+        const initial = (currentProfile.nickname || "?").trim().charAt(0).toUpperCase();
         top.innerHTML = `
           <div class="user-pill">
+            <span class="user-avatar">${esc(initial)}</span>
             <span>${esc(currentProfile.nickname)}</span>
-            <span class="role-tag role-${currentProfile.role}">${roleMap[currentProfile.role] || currentProfile.role}</span>
+            <span class="role-tag role-${currentProfile.role}">${ROLE_NAMES[currentProfile.role] || currentProfile.role}</span>
           </div>
           ${canEdit() ? `<button class="btn btn-accent btn-sm" onclick="openEditor()">+ Новая статья</button>` : ""}
           <button class="btn btn-ghost btn-sm" onclick="logout()">Выйти</button>
@@ -1019,6 +1350,8 @@
     window.renderSidebar = function() {
       const q = document.getElementById("searchInput").value.toLowerCase();
       const box = document.getElementById("sidebarArticles");
+      const countEl = document.getElementById("sideArticlesCount");
+      if (countEl) countEl.textContent = articles.length;
       box.innerHTML = "";
 
       const filtered = articles.filter(a => {
@@ -1027,7 +1360,7 @@
       });
 
       if (!filtered.length) {
-        box.innerHTML = `<div style="font-size:12px; color:var(--text-dim); padding:8px;">Ничего не найдено</div>`;
+        box.innerHTML = `<div style="font-size:12px; color:var(--text-dim); padding:10px 8px;">Ничего не найдено</div>`;
         return;
       }
 
@@ -1041,7 +1374,7 @@
     };
 
     // =========================================================================
-    // РАСПАКОВКА КОНТЕНТА (ПОЛНАЯ СОВМЕСТИМОСТЬ С УЖЕ НАПИСАННЫМИ СТАТЬЯМИ)
+    // РАСПАКОВКА КОНТЕНТА СТАТЬИ
     // =========================================================================
     function unpackArticleContent(art) {
       const b = art.blocks;
@@ -1075,15 +1408,16 @@
     }
 
     // =========================================================================
-    // ГЛАВНАЯ СТРАНИЦА (С ТЕГОМ АДМИНА СПРАВА И ЗВЁЗДОЧКАМИ)
+    // ГЛАВНАЯ СТРАНИЦА
     // =========================================================================
     window.renderHome = function(filterTag = homeTagFilter) {
       hideFloatingToolbar();
+      currentView = "home";
       homeTagFilter = filterTag;
       activeArticleId = null;
       editDraft = null;
+      setActiveNav("navHome");
       renderSidebar();
-      document.getElementById("navHome").classList.add("active");
 
       const visibleArticles = homeTagFilter === "all"
         ? articles
@@ -1093,7 +1427,7 @@
       if (customTags.length > 0) {
         filterBarHtml = `
           <div class="tag-filter-bar">
-            <button class="tag-filter-chip ${homeTagFilter === "all" ? "active" : ""}" onclick="renderHome('all')">Все статьи</button>
+            <button class="tag-filter-chip ${homeTagFilter === "all" ? "active" : ""}" onclick="renderHome('all')">Все (${articles.length})</button>
             ${customTags.map(t => `
               <button class="tag-filter-chip ${homeTagFilter === t.id ? "active" : ""}" onclick="renderHome('${t.id}')">
                 ${esc(t.label)}
@@ -1131,21 +1465,23 @@
                   <div class="home-row-right">
                     ${starHtml}
                     ${tagHtml}
+                    <span class="home-arrow">→</span>
                   </div>
                 </div>
               `;
             }).join("")}
           </div>`
-        : `<p style="color:var(--text-dim); margin-top:20px;">Статей пока нет.</p>`;
+        : `<p style="color:var(--text-dim); margin-top:24px; text-align:center;">Статей в этом разделе пока нет.</p>`;
 
       document.getElementById("mainContainer").innerHTML = `
         <div class="paper">
-          <div class="home-header">
+          <div class="home-hero">
             <div>
-              <h1>База данных</h1>
-              <div style="color:var(--text-dim); font-size:14px; margin-top:6px;">Выберите статью или документ из списка</div>
+              <div class="home-hero-kicker">// ЦЕНТРАЛЬНЫЙ КАТАЛОГ // СТАТЕЙ: ${articles.length}</div>
+              <h1>Архив лора Банана</h1>
+              <div class="home-hero-sub">Выберите статью или документ из списка ниже</div>
             </div>
-            <div style="display:flex; gap:8px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
               ${isAdmin() ? `<button class="btn btn-sm" onclick="renderAdminPanel('tags')">🏷 Мои теги</button>` : ""}
               ${canEdit() ? `<button class="btn btn-accent btn-sm" onclick="openEditor()">+ Новая статья</button>` : ""}
             </div>
@@ -1157,22 +1493,23 @@
     };
 
     // =========================================================================
-    // ПРОСМОТР СТАТЬИ + ОЦЕНКИ ЗВЁЗДОЧКАМИ + БЫСТРАЯ ПАНЕЛЬ АДМИНА
+    // ПРОСМОТР СТАТЬИ + ОЦЕНКИ + БЫСТРАЯ ПАНЕЛЬ АДМИНА
     // =========================================================================
     window.viewArticle = function(id, subIdx = -1) {
       hideFloatingToolbar();
+      currentView = "article";
       activeArticleId = id;
       activeSubIndex = subIdx;
       editDraft = null;
-      document.getElementById("navHome").classList.remove("active");
+      setActiveNav("");
       renderSidebar();
 
       const art = articles.find(a => a.id === id);
       if (!art) return renderHome();
 
       const st = art.page_style || {};
-      const bg = st.bgColor || "#14171f";
-      const fg = st.textColor || "#e6eaf2";
+      const bg = st.bgColor || "#11151e";
+      const fg = st.textColor || "#edf1f8";
       const font = st.fontFamily || "'Inter', sans-serif";
       const baseSize = st.fontSize || 16;
       const lightPaper = isLightBg(bg);
@@ -1180,7 +1517,6 @@
       const { mainHtml, subpages } = unpackArticleContent(art);
       const tag = getTagById(art.admin_tag_id);
 
-      // Панель управления сверху (для админа: быстрый тег + вкл/выкл звёзд; для редактора: правка/удаление)
       let actionBarHtml = "";
       if (canEdit()) {
         const adminControls = isAdmin() ? `
@@ -1190,7 +1526,7 @@
               ${customTags.map(t => `<option value="${t.id}" ${art.admin_tag_id === t.id ? "selected" : ""}>${esc(t.label)}</option>`).join("")}
             </select>
             <button class="btn btn-sm" title="Создать новый тег" onclick="openQuickTagModal('${art.id}')">+ Тег</button>
-            <button class="btn btn-sm" style="${art.ratings_disabled ? "border-color:#ff6b7a; color:#ff6b7a;" : "border-color:rgba(245,158,11,0.45); color:#fbbf24;"}" onclick="adminToggleRatings('${art.id}', ${!art.ratings_disabled})">
+            <button class="btn btn-sm" style="${art.ratings_disabled ? "border-color:#ff7a85; color:#ff7a85;" : "border-color:rgba(245,176,39,0.45); color:#f5c35b;"}" onclick="adminToggleRatings('${art.id}', ${!art.ratings_disabled})">
               ${art.ratings_disabled ? "🚫 Звёздочки отключены" : "⭐ Звёздочки включены"}
             </button>
           </div>
@@ -1207,7 +1543,6 @@
         `;
       }
 
-      // Вложенные подстатьи
       let subSectionHtml = "";
       if (subpages.length > 0) {
         const btns = subpages.map((sp, i) => `
@@ -1222,8 +1557,8 @@
           openedCard = `
             <div class="subpage-card">
               <div class="subpage-card-head">
-                <h2 style="margin:0; font-size:20px;">${esc(sp.title)}</h2>
-                <button class="btn btn-ghost btn-sm" style="color:inherit; opacity:0.7;" onclick="toggleReadSubpage('${art.id}', -1)">✕ Свернуть</button>
+                <h2 style="margin:0; font-size:21px;">${esc(sp.title)}</h2>
+                <button class="btn btn-ghost btn-sm" style="color:inherit; opacity:0.75;" onclick="toggleReadSubpage('${art.id}', -1)">✕ Свернуть</button>
               </div>
               <div class="wysiwyg">${sanitizeHtml(sp.html)}</div>
             </div>
@@ -1250,7 +1585,7 @@
           <div class="wysiwyg">${sanitizeHtml(mainHtml)}</div>
           ${subSectionHtml}
           <div id="ratingWidgetSlot">${buildRatingWidgetHtml(art)}</div>
-          <div style="margin-top:30px; padding-top:12px; border-top:1px solid rgba(128,128,128,0.2); font-size:12px; opacity:0.55; font-family:var(--mono);">
+          <div style="margin-top:32px; padding-top:12px; border-top:1px solid rgba(128,128,128,0.2); font-size:12px; opacity:0.55; font-family:var(--mono);">
             Автор: ${esc(art.author_name || "Неизвестен")}
           </div>
         </article>
@@ -1303,7 +1638,7 @@
         ? (stats.mine
             ? `<div class="rating-hint">Ваша оценка: <b>${stats.mine} ★</b> · <a href="#" style="color:inherit; opacity:0.75;" onclick="removeMyRating(event, '${art.id}')">Убрать</a></div>`
             : `<div class="rating-hint">Нажмите на звезду, чтобы оценить статью</div>`)
-        : `<div class="rating-hint"><a href="#" style="color:var(--accent);" onclick="event.preventDefault(); openModal('authModal')">Войдите в аккаунт</a>, чтобы поставить оценку</div>`;
+        : `<div class="rating-hint"><a href="#" style="color:var(--accent); font-weight:600;" onclick="event.preventDefault(); openModal('authModal')">Войдите в аккаунт</a>, чтобы поставить оценку</div>`;
 
       return `
         <div class="rating-box">
@@ -1338,7 +1673,7 @@
       }, { onConflict: "article_id,user_id" });
 
       if (error) {
-        alert("Не удалось сохранить оценку: " + error.message);
+        showToast("Не удалось сохранить оценку: " + error.message);
         return;
       }
 
@@ -1348,44 +1683,47 @@
 
       const slot = document.getElementById("ratingWidgetSlot");
       if (slot) slot.innerHTML = buildRatingWidgetHtml(art);
+      showToast(`Оценка ${stars} ★ сохранена`, "gold");
     };
 
     window.removeMyRating = async function(e, artId) {
       e.preventDefault();
       if (!currentUser) return;
       const { error } = await sb.from("article_ratings").delete().eq("article_id", artId).eq("user_id", currentUser.id);
-      if (error) return alert("Ошибка: " + error.message);
+      if (error) return showToast("Ошибка: " + error.message);
       allRatings = allRatings.filter(r => !(r.article_id === artId && r.user_id === currentUser.id));
       const art = articles.find(a => a.id === artId);
       const slot = document.getElementById("ratingWidgetSlot");
       if (slot && art) slot.innerHTML = buildRatingWidgetHtml(art);
+      showToast("Оценка удалена");
     };
 
-    // БЫСТРЫЕ ДЕЙСТВИЯ АДМИНА НАД СТАТЬЕЙ (ТЕГ И ВКЛ/ВЫКЛ ЗВЁЗД)
     window.adminSetArticleTag = async function(artId, tagId) {
       if (!isAdmin()) return;
       const val = tagId || null;
       const { error } = await sb.from("articles").update({ admin_tag_id: val }).eq("id", artId);
-      if (error) return alert("Ошибка: " + error.message);
+      if (error) return showToast("Ошибка: " + error.message);
       const art = articles.find(a => a.id === artId);
       if (art) art.admin_tag_id = val;
       viewArticle(artId, activeSubIndex);
+      showToast("Тег статьи обновлён", "success");
     };
 
     window.adminToggleRatings = async function(artId, disableFlag) {
       if (!isAdmin()) return;
       const { error } = await sb.from("articles").update({ ratings_disabled: disableFlag }).eq("id", artId);
-      if (error) return alert("Ошибка: " + error.message);
+      if (error) return showToast("Ошибка: " + error.message);
       const art = articles.find(a => a.id === artId);
       if (art) art.ratings_disabled = disableFlag;
       viewArticle(artId, activeSubIndex);
+      showToast(disableFlag ? "Звёздочки отключены" : "Звёздочки включены", "success");
     };
 
     window.toggleReadSubpage = function(artId, idx) {
       viewArticle(artId, idx === activeSubIndex ? -1 : idx);
     };
 
-    // БЫСТРОЕ СОЗДАНИЕ ТЕГА ИЗ МОДАЛКИ
+    // БЫСТРОЕ СОЗДАНИЕ ТЕГА
     let quickTagTargetArticleId = null;
     window.openQuickTagModal = function(targetArtId = null) {
       quickTagTargetArticleId = targetArtId;
@@ -1396,7 +1734,7 @@
     };
 
     window.updateQuickTagPreview = function() {
-      const label = document.getElementById("quickTagLabel").value.trim() || "🔍 Предпросмотр";
+      const label = document.getElementById("quickTagLabel").value.trim() || "🔍Предпросмотр";
       const color = document.getElementById("quickTagColor").value;
       const prev = document.getElementById("quickTagPreview");
       prev.textContent = label;
@@ -1407,12 +1745,13 @@
       if (!isAdmin()) return;
       const label = document.getElementById("quickTagLabel").value.trim();
       const color = document.getElementById("quickTagColor").value;
-      if (!label) return alert("Введите название тега.");
+      if (!label) return showToast("Введите название тега");
 
       const { data, error } = await sb.from("custom_tags").insert({ label, color }).select().single();
-      if (error) return alert("Ошибка создания тега: " + error.message);
+      if (error) return showToast("Ошибка создания тега: " + error.message);
       customTags.push(data);
       closeModal("tagModal");
+      showToast("Тег создан", "success");
 
       if (quickTagTargetArticleId) {
         await adminSetArticleTag(quickTagTargetArticleId, data.id);
@@ -1427,10 +1766,11 @@
     // ВИЗУАЛЬНЫЙ РЕДАКТОР (WYSIWYG + ВСПЛЫВАЮЩАЯ ПАНЕЛЬ + ПОДСТАТЬИ)
     // =========================================================================
     window.openEditor = function(editId = null) {
-      if (!canEdit()) return alert("Нет прав редактора.");
+      if (!canEdit()) return showToast("У вас нет прав редактора");
       hideFloatingToolbar();
+      currentView = "editor";
       activeArticleId = null;
-      document.getElementById("navHome").classList.remove("active");
+      setActiveNav(editId ? "" : "navCreate");
       renderSidebar();
 
       const existing = editId ? articles.find(a => a.id === editId) : null;
@@ -1443,8 +1783,8 @@
           admin_tag_id: existing.admin_tag_id || null,
           ratings_disabled: Boolean(existing.ratings_disabled),
           page_style: {
-            bgColor: existing.page_style?.bgColor || "#14171f",
-            textColor: existing.page_style?.textColor || "#e6eaf2",
+            bgColor: existing.page_style?.bgColor || "#11151e",
+            textColor: existing.page_style?.textColor || "#edf1f8",
             fontSize: existing.page_style?.fontSize || 16,
             fontFamily: existing.page_style?.fontFamily || "'Inter', sans-serif"
           },
@@ -1459,8 +1799,8 @@
           admin_tag_id: null,
           ratings_disabled: false,
           page_style: {
-            bgColor: "#14171f",
-            textColor: "#e6eaf2",
+            bgColor: "#11151e",
+            textColor: "#edf1f8",
             fontSize: 16,
             fontFamily: "'Inter', sans-serif"
           },
@@ -1509,7 +1849,7 @@
               <div style="display:flex; gap:6px;">
                 <button class="btn btn-sm" title="Сдвинуть влево" onclick="moveSubpage(${editActiveSub}, -1)">←</button>
                 <button class="btn btn-sm" title="Сдвинуть вправо" onclick="moveSubpage(${editActiveSub}, 1)">→</button>
-                <button class="btn btn-sm" style="color:#ff6b7a;" onclick="deleteSubpage(${editActiveSub})">🗑 Удалить</button>
+                <button class="btn btn-sm" style="color:#ff7a85;" onclick="deleteSubpage(${editActiveSub})">🗑 Удалить</button>
               </div>
             </div>
             <div id="subWysiwyg" class="wysiwyg" contenteditable="true" data-placeholder="Пишите текст подстатьи здесь... Выделите текст, чтобы изменить размер, жирность или цвет.">${sp.html || ""}</div>
@@ -1521,7 +1861,7 @@
         <div class="style-popover open" style="padding:12px 16px; margin-bottom:16px;">
           <div class="style-grid" style="justify-content:space-between;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span style="font-size:12px; color:var(--text-dim);">Надпись на главной:</span>
+              <span style="font-size:12.5px; color:var(--text-dim);">Надпись на главной:</span>
               <select class="compact-select" onchange="editDraft.admin_tag_id = this.value || null">
                 <option value="">Без тега</option>
                 ${customTags.map(t => `<option value="${t.id}" ${editDraft.admin_tag_id === t.id ? "selected" : ""}>${esc(t.label)}</option>`).join("")}
@@ -1555,9 +1895,9 @@
         <div class="style-popover" id="stylePopover">
           <div class="style-grid">
             <div class="style-field">
-              <span>Готовые темы:</span>
-              <div class="theme-dot" style="background:#14171f;" title="Темный" onclick="applyTheme('#14171f','#e6eaf2')"></div>
-              <div class="theme-dot" style="background:#ffffff;" title="Белый Wiki" onclick="applyTheme('#ffffff','#1a1a1a')"></div>
+              <span>Темы:</span>
+              <div class="theme-dot" style="background:#11151e;" title="Темный" onclick="applyTheme('#11151e','#edf1f8')"></div>
+              <div class="theme-dot" style="background:#ffffff;" title="Белый лист" onclick="applyTheme('#ffffff','#1a1a1a')"></div>
               <div class="theme-dot" style="background:#081826;" title="Глубина / Подлодка" onclick="applyTheme('#081826','#dbeafe')"></div>
               <div class="theme-dot" style="background:#1e0b10;" title="Красная тревога" onclick="applyTheme('#1e0b10','#ffe4e6')"></div>
               <div class="theme-dot" style="background:#f4efe4;" title="Архивная бумага" onclick="applyTheme('#f4efe4','#221e17')"></div>
@@ -1679,7 +2019,7 @@
       let top = rect.top - 10;
       if (top < 64) top = rect.bottom + 46;
       let left = rect.left + rect.width / 2;
-      const halfW = 210;
+      const halfW = 215;
       left = Math.max(halfW, Math.min(window.innerWidth - halfW, left));
 
       ft.style.top = top + "px";
@@ -1838,7 +2178,6 @@
         }
       };
 
-      // Только админ меняет теги и запрет на звёздочки
       if (isAdmin()) {
         record.admin_tag_id = editDraft.admin_tag_id || null;
         record.ratings_disabled = Boolean(editDraft.ratings_disabled);
@@ -1846,35 +2185,40 @@
 
       if (editDraft.id) {
         const { error } = await sb.from("articles").update(record).eq("id", editDraft.id);
-        if (error) return alert("Ошибка сохранения: " + error.message);
+        if (error) return showToast("Ошибка сохранения: " + error.message);
         const id = editDraft.id;
         await loadAllData();
         viewArticle(id);
+        showToast("Статья сохранена", "success");
       } else {
         const { data, error } = await sb.from("articles").insert(record).select().single();
-        if (error) return alert("Ошибка сохранения: " + error.message);
+        if (error) return showToast("Ошибка сохранения: " + error.message);
         await loadAllData();
         viewArticle(data.id);
+        showToast("Статья опубликована", "success");
       }
     };
 
     window.deleteArticle = async function(id) {
       if (!confirm("Точно удалить эту статью?")) return;
       const { error } = await sb.from("articles").delete().eq("id", id);
-      if (error) return alert("Ошибка: " + error.message);
+      if (error) return showToast("Ошибка: " + error.message);
       await loadAllData();
       renderHome();
+      showToast("Статья удалена");
     };
 
     // =========================================================================
-    // АДМИН-ПАНЕЛЬ (РЕДАКТОРЫ + СВОИ ТЕГИ)
+    // АДМИН-ПАНЕЛЬ
     // =========================================================================
     window.renderAdminPanel = async function(tab = "users") {
       if (!isAdmin()) return;
       hideFloatingToolbar();
+      currentView = "admin";
+      currentAdminTab = tab;
       activeArticleId = null;
       editDraft = null;
-      document.getElementById("navHome").classList.remove("active");
+      setActiveNav("navAdmin");
       renderSidebar();
 
       const main = document.getElementById("mainContainer");
@@ -1891,17 +2235,18 @@
           ? customTags.map(t => `
               <div class="home-link-row" style="cursor:default; transform:none;">
                 <span class="admin-tag-badge" style="--tag-c:${escAttr(t.color)};">${esc(t.label)}</span>
-                <button class="btn btn-sm" style="color:#ff6b7a;" onclick="deleteCustomTag('${t.id}')">🗑 Удалить</button>
+                <button class="btn btn-sm" style="color:#ff7a85;" onclick="deleteCustomTag('${t.id}')">🗑 Удалить</button>
               </div>
             `).join("")
           : `<p style="color:var(--text-dim);">Вы еще не создали ни одного тега.</p>`;
 
         main.innerHTML = `
           <div class="paper">
-            <div class="home-header">
+            <div class="home-hero">
               <div>
+                <div class="home-hero-kicker">// УПРАВЛЕНИЕ АРХИВОМ</div>
                 <h1>Админ-панель</h1>
-                <div style="color:var(--text-dim); font-size:14px; margin-top:6px;">Создавайте свои плашки (например: 🔍Канон Вселенной Бинэна) и вешайте их на статьи</div>
+                <div class="home-hero-sub">Создавайте свои плашки (например: 🔍Канон Вселенной Бинэна) и вешайте их на статьи</div>
               </div>
             </div>
             ${tabsNav}
@@ -1941,10 +2286,11 @@
 
       main.innerHTML = `
         <div class="paper">
-          <div class="home-header">
+          <div class="home-hero">
             <div>
+              <div class="home-hero-kicker">// УПРАВЛЕНИЕ ПЕРСОНАЛОМ</div>
               <h1>Админ-панель</h1>
-              <div style="color:var(--text-dim); font-size:14px; margin-top:6px;">Назначайте редакторов и управляйте тегами сайта</div>
+              <div class="home-hero-sub">Роли применяются у пользователей автоматически — обновлять страницу им не нужно</div>
             </div>
           </div>
           ${tabsNav}
@@ -1956,27 +2302,36 @@
     window.createTagFromAdminPanel = async function() {
       const label = document.getElementById("adminNewTagLabel").value.trim();
       const color = document.getElementById("adminNewTagColor").value;
-      if (!label) return alert("Введите название тега.");
+      if (!label) return showToast("Введите название тега");
       const { data, error } = await sb.from("custom_tags").insert({ label, color }).select().single();
-      if (error) return alert("Ошибка: " + error.message);
+      if (error) return showToast("Ошибка: " + error.message);
       customTags.push(data);
       renderAdminPanel("tags");
+      showToast("Тег создан", "success");
     };
 
     window.deleteCustomTag = async function(tagId) {
       if (!confirm("Удалить этот тег? Он снимется со всех статей.")) return;
       const { error } = await sb.from("custom_tags").delete().eq("id", tagId);
-      if (error) return alert("Ошибка: " + error.message);
+      if (error) return showToast("Ошибка: " + error.message);
       customTags = customTags.filter(t => t.id !== tagId);
       articles.forEach(a => { if (a.admin_tag_id === tagId) a.admin_tag_id = null; });
       if (homeTagFilter === tagId) homeTagFilter = "all";
       renderAdminPanel("tags");
+      showToast("Тег удалён");
     };
 
     window.updateUserRole = async function(uid, role) {
       const { error } = await sb.from("profiles").update({ role }).eq("id", uid);
-      if (error) alert("Ошибка: " + error.message);
-      else alert("Роль обновлена!");
+      if (error) {
+        showToast("Ошибка: " + error.message);
+      } else {
+        if (currentUser && uid === currentUser.id) {
+          currentProfile.role = role;
+          renderAuthUI();
+        }
+        showToast(`Роль изменена на «${ROLE_NAMES[role] || role}»`, "success");
+      }
     };
 
     // =========================================================================
@@ -2007,20 +2362,33 @@
       if (isSignUp) {
         const { data, error } = await sb.auth.signUp({ email, password, options: { data: { nickname } } });
         if (error) { errEl.textContent = error.message; return; }
-        if (data.user) await loadProfile(data.user);
+        if (data.user) {
+          await loadProfile(data.user, { silent: true });
+          startProfileLiveSync(data.user.id);
+          refreshCurrentViewSafe();
+          showToast("Аккаунт создан!", "success");
+        }
       } else {
-        const { error } = await sb.auth.signInWithPassword({ email, password });
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
         if (error) { errEl.textContent = "Неверный логин или пароль."; return; }
+        if (data.user) {
+          await loadProfile(data.user, { silent: true });
+          startProfileLiveSync(data.user.id);
+          refreshCurrentViewSafe();
+          showToast(`Добро пожаловать, ${currentProfile?.nickname || "агент"}!`, "success");
+        }
       }
       closeModal("authModal");
     };
 
     window.logout = async function() {
+      stopProfileLiveSync();
       await sb.auth.signOut();
       currentUser = null;
       currentProfile = null;
       renderAuthUI();
       renderHome();
+      showToast("Вы вышли из аккаунта");
     };
 
     // БЕЗОПАСНАЯ ОЧИСТКА HTML
